@@ -89,7 +89,7 @@ export function MoveToModal({ page, pages, onMove, onClose }: {
   }
 
   return (
-    <div ref={backdropRef} className="fixed inset-0 z-[400] flex items-end md:items-center justify-center"
+    <div role="dialog" aria-modal="true" ref={backdropRef} className="fixed inset-0 z-[400] flex items-end md:items-center justify-center"
       style={{ background: 'rgba(0,0,0,0.55)' }}
       onMouseDown={e => { if (e.target === e.currentTarget) onClose() }}>
       <div ref={swipe.sheetRef}

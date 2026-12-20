@@ -1,5 +1,10 @@
 # Historique des versions
 
+## 1.40.2 — 2026-12-20
+- Ouverture plus rapide sur téléphone : les icônes pèsent 19 Ko au lieu de 865 Ko, et le contenu des notes se charge après l'affichage
+- Frappe plus fluide dans les longues notes, boutons des listes agrandis au doigt (44 px), plus de double toucher sur iPhone
+- Écran d'ouverture plus court, avec une barre de progression et un bouton « Recharger » si le chargement traîne
+
 ## 1.40.1 — 2026-10-13
 - Export d'une sélection : on coche les entrées du journal une à une (avec recherche et « Tout cocher »)
 - Chaque page indique combien de sous-pages elle emporte ; celles-ci sont cochées d'office

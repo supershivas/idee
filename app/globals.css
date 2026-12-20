@@ -9,6 +9,9 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Survols sous `@media (hover: hover)` : sur écran tactile, iOS prend sinon le
+   premier toucher pour un survol et n'exécute le clic qu'au second. */
+
 /* ─── Variables — Light ──────────────────────────────────────────────────────*/
 :root {
   --app-bg:          #f0f0ec;
@@ -202,7 +205,7 @@ html, body {
 .sidebar-text { color: var(--sidebar-fg); }
 .sidebar-text-muted { color: var(--sidebar-muted); }
 .sidebar-icon-color { color: var(--sidebar-icon); }
-.sidebar-item-hover:hover { background: var(--sidebar-hover) !important; }
+@media (hover: hover) { .sidebar-item-hover:hover { background: var(--sidebar-hover) !important; } }
 .sidebar-selected { background: var(--sidebar-selected) !important; color: var(--sidebar-selected-fg) !important; }
 .sidebar-border { border-color: var(--sidebar-border) !important; }
 
@@ -318,9 +321,11 @@ html, body {
   padding: 0 2px;
   transition: color 0.15s, background 0.15s;
 }
-.prose a:hover {
-  color: var(--prose-link-hover);
-  background: var(--hover-bg);
+@media (hover: hover) {
+  .prose a:hover {
+    color: var(--prose-link-hover);
+    background: var(--hover-bg);
+  }
 }
 
 .prose img { max-width: 100%; border-radius: 10px; margin: 0.75rem 0; }
@@ -374,7 +379,7 @@ html, body {
 .prose table th {
   background: var(--prose-table-th); font-weight: 600; text-align: left;
 }
-.prose table tr:hover td { background: var(--prose-row-hover); }
+@media (hover: hover) { .prose table tr:hover td { background: var(--prose-row-hover); } }
 .prose table .selectedCell:after {
   z-index: 2; position: absolute; content: "";
   left: 0; right: 0; top: 0; bottom: 0;
@@ -420,9 +425,9 @@ html, body {
   text-decoration: none;
   transition: background 0.15s, color 0.15s;
 }
-.page-link:hover { background: var(--pagelink-hover); color: var(--prose-link-hover); }
+@media (hover: hover) { .page-link:hover { background: var(--pagelink-hover); color: var(--prose-link-hover); } }
 .prose a.page-link { border-bottom: none; padding: 8px 6px; }
-.prose a.page-link:hover { background: var(--pagelink-hover); }
+@media (hover: hover) { .prose a.page-link:hover { background: var(--pagelink-hover); } }
 
 /* ─── Favoris — étoile accent ────────────────────────────────────────────────*/
 .favorite-star { color: var(--accent); }
@@ -583,7 +588,7 @@ html, body {
   color: var(--text-secondary);
 }
 .editor-toolbar-pill .toolbar-sep { margin: 0 2px; }
-.editor-toolbar-pill .toolbar-btn:hover { background: var(--hover-bg); color: var(--text-primary); }
+@media (hover: hover) { .editor-toolbar-pill .toolbar-btn:hover { background: var(--hover-bg); color: var(--text-primary); } }
 .editor-toolbar-pill .toolbar-btn.is-active { background: var(--selected-bg); color: var(--text-primary); }
 .toolbar-swatch {
   min-width: 30px;
@@ -675,7 +680,7 @@ html, body {
   transition: background 0.1s;
 }
 .table-menu-item i { font-size: 16px; color: var(--sidebar-icon); }
-.table-menu-item:hover { background: var(--sidebar-hover); }
+@media (hover: hover) { .table-menu-item:hover { background: var(--sidebar-hover); } }
 .table-menu-item.is-danger, .table-menu-item.is-danger i { color: #f87171; }
 .table-menu-sep { height: 1px; margin: 4px 6px; background: var(--sidebar-border); }
 .table-menu-label { padding: 4px 10px 0; font-size: 11px; color: var(--sidebar-muted); }
@@ -689,7 +694,7 @@ html, body {
   color: var(--sidebar-fg);
   transition: background 0.1s;
 }
-.table-menu-count:hover { background: var(--sidebar-hover); }
+@media (hover: hover) { .table-menu-count:hover { background: var(--sidebar-hover); } }
 /* Les huit couleurs sur une seule rangée. */
 .table-menu .toolbar-swatch { min-width: 25px; }
 
@@ -705,7 +710,7 @@ html, body {
 /* Icônes au trait (Tabler outline), comme partout : pas d'emoji ni de
    caractère typographique en guise d'icône. */
 .toolbar-btn .ti { font-size: 18px; line-height: 1; }
-.toolbar-btn:hover { background: var(--sidebar-hover); color: var(--sidebar-fg); }
+@media (hover: hover) { .toolbar-btn:hover { background: var(--sidebar-hover); color: var(--sidebar-fg); } }
 .toolbar-btn.is-active { background: var(--sidebar-selected); color: var(--sidebar-selected-fg); }
 
 /* ─── Input / placeholder global ────────────────────────────────────────────*/
@@ -726,7 +731,7 @@ input, textarea {
 .t-text      { color: var(--text-primary); }
 .t-text-muted{ color: var(--text-muted); }
 .t-hover     { transition: background 0.1s; }
-.t-hover:hover { background: var(--hover-bg); }
+@media (hover: hover) { .t-hover:hover { background: var(--hover-bg); } }
 
 /* ─── Sidebar interactive states ─────────────────────────────────────────────*/
 .sidebar-drop-inside {
@@ -734,15 +739,15 @@ input, textarea {
   box-shadow: 0 0 0 1px var(--accent);
 }
 .sidebar-icon-btn { color: var(--sidebar-icon); background: transparent; }
-.sidebar-icon-btn:hover { background: var(--sidebar-hover); color: var(--sidebar-fg); }
+@media (hover: hover) { .sidebar-icon-btn:hover { background: var(--sidebar-hover); color: var(--sidebar-fg); } }
 
 /* ─── Journal entry rows ──────────────────────────────────────────────────────*/
 .journal-entry-row { border-bottom: 1px solid var(--border-light); }
-.journal-entry-row:hover { background: var(--hover-bg); }
+@media (hover: hover) { .journal-entry-row:hover { background: var(--hover-bg); } }
 .journal-entry-selected { background: var(--hover-bg); }
 
 /* ─── Mobile rows ────────────────────────────────────────────────────────────*/
-.mobile-row-hover:hover { background: var(--hover-bg); }
+@media (hover: hover) { .mobile-row-hover:hover { background: var(--hover-bg); } }
 .mobile-row-hover:active { background: var(--selected-bg); }
 .mobile-row-selected { background: var(--selected-bg); }
 
@@ -751,9 +756,9 @@ input, textarea {
    le fond vers --hover-bg. À n'utiliser que sur des éléments SANS `background`
    inline (sinon le style inline l'emporte sur ce :hover). */
 .u-hover-bg { transition: background-color 0.12s ease; }
-.u-hover-bg:hover { background: var(--hover-bg); }
+@media (hover: hover) { .u-hover-bg:hover { background: var(--hover-bg); } }
 .u-hover-danger { transition: background-color 0.12s ease; }
-.u-hover-danger:hover { background: rgba(239, 68, 68, 0.08); }
+@media (hover: hover) { .u-hover-danger:hover { background: rgba(239, 68, 68, 0.08); } }
 
 /* ─── Alignement listes, tâches & poignée de drag (consolidé) ────────────────*/
 /* Source unique de vérité pour l'alignement vertical dans l'éditeur. Trois
@@ -941,7 +946,32 @@ html.splash-up.splash-closing, html.splash-up.splash-closing body {
 .app-splash.is-out .app-splash-mark { animation: splash-mark-out 220ms linear forwards; }
 @keyframes splash-mark-out { to { opacity: 0 } }
 
+/* Barre indéterminée sous la marque (convention : écran de chargement), et
+   message à sa place si le chargement traîne anormalement. */
+.app-splash-bar {
+  position: absolute; z-index: 1; top: calc(50% + 96px);
+  width: 96px; height: 3px; border-radius: 999px; overflow: hidden;
+  background: rgba(255,255,255,.28);
+}
+.app-splash-bar::before {
+  content: ''; position: absolute; inset: 0; width: 40%;
+  border-radius: inherit; background: #fff;
+  animation: splash-bar 1300ms cubic-bezier(.45,0,.55,1) infinite;
+}
+@keyframes splash-bar { from { transform: translateX(-100%) } to { transform: translateX(250%) } }
+.app-splash-slow {
+  position: absolute; z-index: 1; top: calc(50% + 84px); left: 32px; right: 32px;
+  display: flex; flex-direction: column; align-items: center; gap: 14px;
+  color: #fff; text-align: center; font: 500 15px/1.4 var(--font-body);
+}
+.app-splash-slow button {
+  min-height: 44px; padding: 0 22px; border-radius: 999px;
+  background: #fff; color: var(--accent); font: 600 15px var(--font-body);
+}
+.app-splash.is-out .app-splash-bar { display: none; }
+
 @media (prefers-reduced-motion: reduce) {
+  .app-splash-bar::before { animation: none; width: 100%; opacity: .6 }
   .app-splash-mark { animation: splash-in 200ms linear both }
   .app-splash-ring { display: none }
   .app-splash.is-out { background: var(--accent); animation: splash-fade 200ms linear forwards }

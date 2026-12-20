@@ -14,15 +14,17 @@ import { useEffect, useState } from 'react'
 
 // Durée minimale d'affichage. Sans elle, un démarrage à chaud fait clignoter
 // l'écran rouge un dixième de seconde — pire que pas d'ouverture du tout.
-const MIN_MS = 850
+const MIN_MS = 450
 // Durée de l'iris, à garder synchronisée avec `--splash-out` dans globals.css.
 const OUT_MS = 620
-// Garde-fou : si le signal « prêt » n'arrive jamais (erreur, réseau coupé),
-// l'ouverture ne doit pas retenir l'utilisateur en otage.
-const SAFETY_MS = 8000
+// Au-delà, le chargement est anormalement long (réseau coupé, erreur) :
+// l'écran le dit et propose de recharger, au lieu de rester muet ou de
+// découvrir une app qui n'est pas prête.
+const SLOW_MS = 8000
 
 export default function AppSplash() {
   const [phase, setPhase] = useState<'loading' | 'out' | 'done'>('loading')
+  const [slow, setSlow] = useState(false)
 
   useEffect(() => {
     const shownAt = Date.now()
@@ -51,7 +53,7 @@ export default function AppSplash() {
     // on lit donc aussi le drapeau, pas seulement l'événement.
     if ((window as any).__ideeReady) finish()
     window.addEventListener('idee:ready', finish)
-    const safety = setTimeout(finish, SAFETY_MS)
+    const safety = setTimeout(() => { if (!started) setSlow(true) }, SLOW_MS)
 
     return () => {
       window.removeEventListener('idee:ready', finish)
@@ -63,7 +65,7 @@ export default function AppSplash() {
   if (phase === 'done') return null
 
   return (
-    <div className={`app-splash${phase === 'out' ? ' is-out' : ''}`} aria-hidden>
+    <div className={`app-splash${phase === 'out' ? ' is-out' : ''}`} role="status" aria-label="Chargement d'Idée">
       {phase === 'loading' && (
         <>
           <span className="app-splash-ring" />
@@ -72,6 +74,14 @@ export default function AppSplash() {
         </>
       )}
       <span className="app-splash-mark" />
+      {phase === 'loading' && (slow ? (
+        <div className="app-splash-slow">
+          <p>Le chargement prend plus de temps que prévu. Vérifie ta connexion.</p>
+          <button type="button" onClick={() => window.location.reload()}>Recharger</button>
+        </div>
+      ) : (
+        <span className="app-splash-bar" aria-hidden />
+      ))}
     </div>
   )
 }

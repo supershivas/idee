@@ -81,7 +81,7 @@ export function HistoryModal({ pages, onClose, onNavigate }: {
   const backdropRef = useBackgroundScrollLock()
 
   return (
-    <div ref={backdropRef} className="fixed inset-0 bg-black/30 z-50 flex items-end md:items-center justify-center" onClick={onClose}>
+    <div role="dialog" aria-modal="true" ref={backdropRef} className="fixed inset-0 bg-black/30 z-50 flex items-end md:items-center justify-center" onClick={onClose}>
       <div
         ref={swipe.sheetRef}
         className="rounded-t-2xl md:rounded-2xl shadow-xl w-full md:w-[480px] md:mx-4 overflow-hidden flex flex-col"

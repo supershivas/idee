@@ -127,7 +127,7 @@ function SummarySheet({ page, loading, editing, editValue, setEditValue, setEdit
   const backdropRef = useBackgroundScrollLock()
 
   return (
-    <div ref={backdropRef} className="fixed inset-0 bg-black/30 z-[200] flex items-end md:items-center justify-center"
+    <div role="dialog" aria-modal="true" ref={backdropRef} className="fixed inset-0 bg-black/30 z-[200] flex items-end md:items-center justify-center"
       onClick={onClose} onMouseDown={e => e.nativeEvent.stopImmediatePropagation()}>
       <div
         ref={swipe.sheetRef}

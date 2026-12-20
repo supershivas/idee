@@ -213,7 +213,7 @@ function TableBottomSheet({ editor, onClose }: { editor: any, onClose: () => voi
     { icon: 'ti-table-off', label: 'Supprimer le tableau', fn: () => editor.chain().focus().deleteTable().run(), danger: true },
   ]
   return (
-    <div className="fixed inset-0 z-50 flex items-end" onClick={onClose}>
+    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-end" onClick={onClose}>
       <div className="w-full rounded-t-2xl shadow-2xl" style={{ background: 'var(--card-bg)' }} onClick={e => e.stopPropagation()}>
         <div className="w-10 h-1 rounded-full mx-auto mt-3 mb-4" style={{ background: 'var(--border)' }} />
         <p className="text-xs font-medium uppercase tracking-wide px-5 mb-2" style={{ color: 'var(--text-muted)' }}>Couleur de cellule</p>
@@ -387,6 +387,9 @@ export default function Editor({ page, pages, onUpdate, onAddSubpage, onNavigate
   )
 
   function updateStats(ed: any) {
+    // Compteur de mots et sommaire ne s'affichent pas sur mobile : inutile de
+    // reparcourir le document (et de re-rendre l'éditeur) à chaque frappe.
+    if (isMobile) return
     const text = ed.state.doc.textContent || ''
     setWordCount(text.trim() ? text.trim().split(/\s+/).filter(Boolean).length : 0)
     const h: { level: number; text: string; idx: number }[] = []
@@ -408,7 +411,10 @@ export default function Editor({ page, pages, onUpdate, onAddSubpage, onNavigate
       Link.configure({
         openOnClick: false,
         HTMLAttributes: { class: null },
-        protocols: ['https', 'http', '#'],
+        // Pas de `protocols` : http(s) sont admis d'office et les ancres `#…`
+        // aussi (la validation accepte tout href qui ne commence pas par une
+        // lettre). Y mettre '#' faisait lever linkify à chaque création
+        // d'éditeur (« incorrect scheme format »).
       }).extend({
         addAttributes() {
           return {

@@ -6,44 +6,12 @@ import { ServerUsage } from './StorageUsage'
 import Changelog from './Changelog'
 import { normalizeStr } from '../utils'
 
-type Theme = 'light' | 'dark' | 'system'
+import { useTheme, type Theme } from '../useTheme'
 
 function formatUpdatedAt(iso: string) {
   return new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
 }
 
-export function useTheme() {
-  const [theme, setTheme] = useState<Theme>(() => {
-    if (typeof window === 'undefined') return 'system'
-    return (localStorage.getItem('idee-theme') as Theme) || 'system'
-  })
-
-  useEffect(() => {
-    const root = document.documentElement
-    const mq = window.matchMedia('(prefers-color-scheme: dark)')
-
-    function apply() {
-      const isDark = theme === 'dark' || (theme === 'system' && mq.matches)
-      root.classList.toggle('dark', isDark)
-      // `theme-color` teinte l'interface du navigateur (barre d'adresse Safari,
-      // barre d'état Android). Figée sur la couleur claire, elle restait claire
-      // en thème sombre. On la relit depuis `--app-bg` plutôt que d'en
-      // recopier la valeur ici : les couleurs restent dans globals.css.
-      const bg = getComputedStyle(root).getPropertyValue('--app-bg').trim()
-      const meta = document.querySelector('meta[name="theme-color"]')
-      if (meta && bg) meta.setAttribute('content', bg)
-    }
-
-    apply()
-    localStorage.setItem('idee-theme', theme)
-    // En mode « système », suivre les bascules jour/nuit de l'iPhone tant que
-    // l'app est ouverte — sans quoi elle restait claire jusqu'au rechargement.
-    mq.addEventListener('change', apply)
-    return () => mq.removeEventListener('change', apply)
-  }, [theme])
-
-  return { theme, setTheme }
-}
 
 // ── SettingsPanel ─────────────────────────────────────────────────────────────
 export function SettingsPanel({ onClose, onLogout, onImport, pages, userId, userEmail, onShowTrash, onShowReview, onShowRecent }: {
@@ -173,7 +141,7 @@ export function SettingsPanel({ onClose, onLogout, onImport, pages, userId, user
   const backdropRef = useBackgroundScrollLock()
 
   return (
-    <div ref={backdropRef} className="fixed inset-0 bg-black/30 z-50 flex items-end md:items-center justify-center" onClick={onClose}>
+    <div role="dialog" aria-modal="true" ref={backdropRef} className="fixed inset-0 bg-black/30 z-50 flex items-end md:items-center justify-center" onClick={onClose}>
       <div
         ref={swipe.sheetRef}
         className="rounded-t-2xl md:rounded-2xl shadow-xl w-full md:w-[480px] md:mx-4 overflow-hidden flex flex-col"

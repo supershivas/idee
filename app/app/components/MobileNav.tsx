@@ -323,7 +323,7 @@ function MobileSearchOverlay({ pages, onSelect, onClose, onSelectTag }: {
   var journalResults = results.filter(function(r) { return r.page.type === 'journal' })
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col" style={{ background: 'var(--app-bg)' }}>
+    <div className="fixed inset-0 z-50 flex flex-col" role="dialog" aria-modal="true" aria-label="Recherche" style={{ background: 'var(--app-bg)' }}>
       <style>{`.search-highlight{background:var(--search-highlight,#fde68a);color:inherit;border-radius:2px;padding:0 1px}`}</style>
       <div className="flex items-center gap-3 px-4 flex-shrink-0"
         style={{ paddingTop: 'calc(env(safe-area-inset-top, 0px) + 12px)', paddingBottom: '12px', borderBottom: '1px solid var(--border)' }}>
@@ -338,7 +338,7 @@ function MobileSearchOverlay({ pages, onSelect, onClose, onSelectTag }: {
             style={{ color: 'var(--text-primary)' }}
           />
           {query && (
-            <button onClick={() => setQuery('')} className="w-5 h-5 flex items-center justify-center text-xs" style={{ color: 'var(--text-muted)' }}><i className="ti ti-x" /></button>
+            <button onClick={() => setQuery('')} aria-label="Effacer la recherche" className="w-11 h-11 -my-3 -mr-2 flex-shrink-0 flex items-center justify-center text-xs" style={{ color: 'var(--text-muted)' }}><i className="ti ti-x" /></button>
           )}
         </div>
         <button onClick={onClose} className="flex-shrink-0 text-sm font-medium px-1" style={{ color: 'var(--text-secondary)' }}>
@@ -1071,7 +1071,8 @@ function PageRow({ page, selectedId, onSelect, onToggleFavorite, onDrillDown, ha
       {!selectMode && !hasChildren && (
         <button
           onClick={e => { e.stopPropagation(); onToggleFavorite(page.id) }}
-          className="flex-shrink-0 w-7 h-7 flex items-center justify-center rounded-lg text-sm transition-colors"
+          aria-label={page.favorite ? 'Retirer des favoris' : 'Ajouter aux favoris'}
+          className="flex-shrink-0 w-11 h-11 -my-2 -mx-1 flex items-center justify-center rounded-lg text-sm transition-colors"
           style={{ color: page.favorite ? 'var(--accent)' : 'var(--text-faint)' }}
         >
           <i className="ti ti-star" />
@@ -1080,20 +1081,20 @@ function PageRow({ page, selectedId, onSelect, onToggleFavorite, onDrillDown, ha
       {!selectMode && onShowActions && (
         <button
           onClick={e => { e.stopPropagation(); onShowActions(page) }}
-          className="flex-shrink-0 w-7 h-7 flex items-center justify-center rounded-lg text-base transition-colors"
+          className="flex-shrink-0 w-11 h-11 -my-2 -mx-1 flex items-center justify-center rounded-lg text-base transition-colors"
           style={{ color: 'var(--text-faint)' }}
-          title="Plus d'actions"
+          aria-label="Plus d'actions"
         ><i className="ti ti-dots" /></button>
       )}
       {!selectMode && hasChildren && (
         <>
           <button
             onClick={e => { e.stopPropagation(); onSelect(page) }}
-            className="flex-shrink-0 w-7 h-7 flex items-center justify-center rounded-lg text-xs transition-colors"
+            className="flex-shrink-0 w-11 h-11 -my-2 -mx-1 flex items-center justify-center rounded-lg text-xs transition-colors"
             style={{ color: 'var(--text-faint)' }}
-            title="Ouvrir"
+            aria-label="Ouvrir la page"
           ><i className="ti ti-arrow-up-right" /></button>
-          <span className="flex-shrink-0 text-sm" style={{ color: 'var(--text-faint)' }}>›</span>
+          <i className="ti ti-chevron-right flex-shrink-0 text-sm" style={{ color: 'var(--text-faint)' }} aria-hidden />
         </>
       )}
     </div>
@@ -1119,7 +1120,7 @@ function MobilePageActionSheet({ page, onClose, onAddSubpage, onMoveTo, onDuplic
     )
   }
   return (
-    <div className="fixed inset-0 z-[400] flex items-end" style={{ background: 'rgba(0,0,0,0.4)' }} onClick={onClose}>
+    <div className="fixed inset-0 z-[400] flex items-end" role="dialog" aria-modal="true" aria-label={page.title || 'Sans titre'} style={{ background: 'rgba(0,0,0,0.4)' }} onClick={onClose}>
       <div className="w-full rounded-t-2xl overflow-hidden" style={{ background: 'var(--card-bg)' }} onClick={e => e.stopPropagation()}>
         <div className="w-10 h-1 rounded-full mx-auto mt-3 mb-1" style={{ background: 'var(--border)' }} />
         <div className="px-4 py-3 flex items-center gap-2 text-sm font-medium" style={{ borderBottom: '1px solid var(--border)', color: 'var(--text-primary)' }}>

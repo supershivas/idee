@@ -57,7 +57,7 @@ function CoverModal({ page, userId, onApply, onClose }: { page: Page; userId: st
     } catch { setError("Erreur lors de l'envoi") } finally { setUploading(false) }
   }
   return createPortal(
-    <div className="fixed inset-0 z-[200] flex items-center justify-center p-4" style={{ background: 'rgba(0,0,0,0.4)' }} onClick={onClose}>
+    <div role="dialog" aria-modal="true" className="fixed inset-0 z-[200] flex items-center justify-center p-4" style={{ background: 'rgba(0,0,0,0.4)' }} onClick={onClose}>
       <div className="w-full max-w-xl rounded-2xl overflow-hidden flex flex-col" style={{ background: 'var(--card-bg)', border: '1px solid var(--border)', maxHeight: '80vh' }} onClick={e => e.stopPropagation()}>
         <div className="flex items-center gap-1 px-3 pt-3 pb-2" style={{ borderBottom: '1px solid var(--border)' }}>
           {(['abstract', 'unsplash', 'upload'] as const).map(t => (

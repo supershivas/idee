@@ -41,7 +41,7 @@ export default function TemplateModal({ onSelect, onClose }: {
 }) {
   if (typeof document === 'undefined') return null
   return createPortal(
-    <div className="fixed inset-0 z-[200] flex items-center justify-center p-4"
+    <div role="dialog" aria-modal="true" className="fixed inset-0 z-[200] flex items-center justify-center p-4"
       style={{ background: 'rgba(0,0,0,0.4)' }}
       onClick={onClose}>
       <div className="w-full max-w-md rounded-2xl p-5 shadow-xl"

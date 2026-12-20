@@ -1,4 +1,7 @@
 import './globals.css'
+// Sous-ensemble des icônes Tabler (scripts/subset-icons.py) : 19 Ko au lieu
+// des ~865 Ko de la police complète servie par jsDelivr.
+import './tabler-icons.css'
 import PwaUpdater from './PwaUpdater'
 import ServiceWorkerRegister from './ServiceWorkerRegister'
 import { getBuildId } from '@/lib/buildId'
@@ -73,8 +76,6 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
 
-        {/* Tabler Icons */}
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css"/>
       </head>
 
       <body>

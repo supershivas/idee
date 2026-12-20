@@ -28,7 +28,7 @@ export default function QuickCapture({ onSave, onClose }: {
 
   if (typeof document === 'undefined') return null
   return createPortal(
-    <div className="fixed inset-0 z-[300] flex items-start justify-center pt-[15vh] px-4"
+    <div role="dialog" aria-modal="true" className="fixed inset-0 z-[300] flex items-start justify-center pt-[15vh] px-4"
       style={{ background: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(2px)' }}
       onClick={onClose}>
       <div className="w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden"

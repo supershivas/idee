@@ -68,7 +68,7 @@ export default function ShareButton({ page, onUpdate }: {
       </button>
 
       {showPanel && mounted && typeof document !== 'undefined' && createPortal(
-        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4"
+        <div role="dialog" aria-modal="true" className="fixed inset-0 z-[200] flex items-center justify-center p-4"
           style={{ background: 'rgba(0,0,0,0.4)' }}
           onMouseDown={e => e.nativeEvent.stopImmediatePropagation()}
           onClick={() => setShowPanel(false)}>

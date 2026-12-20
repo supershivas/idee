@@ -121,7 +121,7 @@ export function CommentsPanel({ pageId, onClose }: { pageId: string; onClose: ()
   const filtered = filter === 'all' ? topLevel : filter === 'pinned' ? topLevel.filter(c => c.pinned) : topLevel.filter(c => !c.resolved)
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end" onClick={onClose}>
+    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex justify-end" onClick={onClose}>
       <div className="h-full w-full max-w-sm flex flex-col shadow-2xl"
         style={{ background: 'var(--card-bg)', borderLeft: '1px solid var(--border)' }}
         onClick={e => e.stopPropagation()}>

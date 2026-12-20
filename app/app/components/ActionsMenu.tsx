@@ -149,7 +149,7 @@ export function ConfirmTrashModal({ page, onConfirm, onCancel }: {
   onCancel: () => void
 }) {
   return (
-    <div className="fixed inset-0 bg-black/40 z-50 flex items-end md:items-center justify-center" onClick={onCancel}>
+    <div role="dialog" aria-modal="true" className="fixed inset-0 bg-black/40 z-50 flex items-end md:items-center justify-center" onClick={onCancel}>
       <div
         className="rounded-t-2xl md:rounded-2xl shadow-xl p-5 w-full md:w-80 md:mx-4"
         style={{ background: 'var(--card-bg)' }}

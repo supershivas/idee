@@ -71,7 +71,7 @@ export function PagePickerModal({ pages, onSelect, onClose, onCloseSplit, hideCl
   }
 
   return (
-    <div
+    <div role="dialog" aria-modal="true"
       className="fixed inset-0 z-[300] flex items-center justify-center px-4"
       style={{ background: 'rgba(0,0,0,0.55)' }}
       onMouseDown={e => { if (e.target === e.currentTarget) onClose() }}

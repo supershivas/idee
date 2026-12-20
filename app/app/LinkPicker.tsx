@@ -86,7 +86,7 @@ export function LinkPicker({ pages, initialQuery = '', busy = false, onPick, onC
   const parentOf = (p: Page) => pages.find(x => x.id === p.parent_id)?.title
 
   return (
-    <div className="fixed inset-0 bg-black/40 z-50 flex items-end md:items-center justify-center" onMouseDown={onClose}>
+    <div role="dialog" aria-modal="true" className="fixed inset-0 bg-black/40 z-50 flex items-end md:items-center justify-center" onMouseDown={onClose}>
       <div className="rounded-t-2xl md:rounded-2xl shadow-xl w-full md:w-[400px] overflow-hidden"
         style={{ background: 'var(--card-bg)', color: 'var(--text-primary)' }}
         onMouseDown={e => e.stopPropagation()}>

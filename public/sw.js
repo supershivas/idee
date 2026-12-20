@@ -28,7 +28,8 @@ function isApiRoute(url) {
 }
 
 function isStaticAsset(url) {
-  return url.origin === self.location.origin && url.pathname.startsWith('/_next/static/')
+  // /fonts/ : URL versionnée par empreinte (?v=…), donc immuable elle aussi.
+  return url.origin === self.location.origin && (url.pathname.startsWith('/_next/static/') || url.pathname.startsWith('/fonts/'))
 }
 
 function isSupabaseRequest(url) {

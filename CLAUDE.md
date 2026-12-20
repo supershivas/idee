@@ -57,6 +57,14 @@ recharge dès qu'aucune saisie n'est en cours ; `VersionToast` annonce ensuite
   (`CellSelection`) : le navigateur la remplace par une sélection de texte et
   la barre de mise en forme flottante apparaît.
 
+- Les survols CSS vont sous `@media (hover: hover)` (Tailwind :
+  `hoverOnlyWhenSupported`), et toute surcouche modale porte
+  `role="dialog"` : `PwaUpdater` s'en sert pour ne pas recharger pendant
+  qu'elle est ouverte.
+- `useIsMobile` vaut `false` au premier rendu : ce qui se fige à la création
+  (extensions de l'éditeur) doit être remonté quand il bascule (clé de
+  l'`Editor`).
+
 - Ne jamais monter/démonter le `BubbleMenu` (barre de style) sous condition,
   ni insérer un élément juste avant lui : tippy déplace son nœud dans `body`
   et React plante (`removeChild`/`insertBefore`). Le masquer par `shouldShow`
@@ -64,7 +72,12 @@ recharge dès qu'aucune saisie n'est en cours ; `VersionToast` annonce ensuite
 
 ## Icônes
 
-Règle du design system : icônes Tabler au trait uniquement. Restent en
+Règle du design system : icônes Tabler au trait uniquement. La police n'est
+pas chargée depuis jsDelivr (865 Ko) : `app/tabler-icons.css` et
+`public/fonts/tabler-icons-subset.woff2` (~19 Ko) n'en gardent que les icônes
+employées. **Après l'ajout d'une icône, relancer
+`python3 scripts/subset-icons.py`** (`pip install fonttools brotli`), sinon
+elle s'affiche vide. Restent en
 emoji parce que ce sont des contenus, pas de l'interface : l'icône d'une
 page (choisie par l'utilisateur, `📄` par défaut), les modèles de page, les
 callouts et les réactions de la page partagée.

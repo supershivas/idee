@@ -51,7 +51,7 @@ export default function HistoryButton({ page, onRestore }: { page: Page, onResto
       </button>
 
       {showPanel && mounted && typeof document !== 'undefined' && createPortal(
-        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4" style={{ background: 'rgba(0,0,0,0.4)' }} onMouseDown={e => e.nativeEvent.stopImmediatePropagation()}>
+        <div role="dialog" aria-modal="true" className="fixed inset-0 z-[200] flex items-center justify-center p-4" style={{ background: 'rgba(0,0,0,0.4)' }} onMouseDown={e => e.nativeEvent.stopImmediatePropagation()}>
           <div className="rounded-2xl shadow-2xl w-full max-w-2xl flex flex-col" style={{ background: 'var(--card-bg)', border: '1px solid var(--border)', maxHeight: '80vh' }}>
             <div className="flex items-center justify-between px-6 py-4" style={{ borderBottom: '1px solid var(--border)' }}>
               <h2 className="font-semibold text-sm" style={{ color: 'var(--text-primary)' }}>Historique</h2>

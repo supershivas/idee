@@ -9,24 +9,17 @@ export default async function AppPage({ searchParams }: { searchParams: { page?:
     const { data: { user }, error: authError } = await supabase.auth.getUser()
     if (authError || !user) redirect('/login')
 
-    const { data: pages, error: pagesError } = await supabase
-      .from('pages')
-      .select(PAGE_META_COLUMNS)
-      .order('position', { ascending: true })
+    // Métadonnées et contenu de la page ouverte via l'URL (chemin critique :
+    // affichage immédiat sans attendre l'hydratation de fond), en parallèle.
+    const [{ data: pages, error: pagesError }, contentResult] = await Promise.all([
+      supabase.from('pages').select(PAGE_META_COLUMNS).order('position', { ascending: true }),
+      searchParams.page
+        ? supabase.from('pages').select('content').eq('id', searchParams.page).single()
+        : Promise.resolve(null),
+    ])
 
     if (pagesError) throw pagesError
-
-    // Contenu de la page ouverte via l'URL (chemin critique : affichage
-    // immédiat sans attendre l'hydratation de fond).
-    let initialContent: string | null = null
-    if (searchParams.page) {
-      const { data } = await supabase
-        .from('pages')
-        .select('content')
-        .eq('id', searchParams.page)
-        .single()
-      initialContent = data?.content ?? null
-    }
+    const initialContent: string | null = contentResult?.data?.content ?? null
 
     const initialPages = (pages || []).map(p =>
       p.id === searchParams.page && initialContent != null

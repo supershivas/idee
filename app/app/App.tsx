@@ -1,5 +1,5 @@
 'use client'
-import { useState, useRef, useCallback, useEffect } from 'react'
+import { useState, useRef, useCallback, useEffect, startTransition } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import Editor from './Editor'
 import { DndContext, DragOverlay, PointerSensor, useSensor, useSensors, type CollisionDetection, type DragStartEvent, type DragEndEvent, type DragOverEvent } from '@dnd-kit/core'
@@ -24,22 +24,28 @@ import { PagePickerModal } from './components/PagePickerModal'
 import { MoveToModal } from './components/MoveToModal'
 import { SidebarContextMenu } from './components/SidebarContextMenu'
 import { SearchBar } from './components/SearchBar'
-import { TrashPanel } from './components/TrashPanel'
 import { PageTree, FavoritesSection } from './components/PageTree'
 import { SubpagesList } from './components/SubpagesList'
 import { MobileHomeView, MobileTopBar, useSwipeDownToDismiss } from './components/MobileNav'
 import { ConfirmTrashModal } from './components/ActionsMenu'
 import { JournalList } from './components/JournalView'
-import { SettingsPanel, useTheme } from './components/SettingsPanel'
-import { HistoryModal } from './components/HistoryModal'
+import { useTheme } from './useTheme'
 import { TagsView } from './components/TagsView'
 import { PageHeader } from './components/PageHeader'
 import { toast, Toaster } from './components/Toast'
 import VersionToast from './components/VersionToast'
-import TemplateModal, { Template } from './components/TemplateModal'
+import type { Template } from './components/TemplateModal'
 import QuickCapture from './components/QuickCapture'
-import RecentView from './components/RecentView'
-import ReviewMode from './components/ReviewMode'
+import dynamic from 'next/dynamic'
+
+// Panneaux ouverts à la demande : hors du bundle initial, chargés au premier
+// affichage (le téléchargement prend moins qu'une animation d'ouverture).
+const SettingsPanel = dynamic(() => import('./components/SettingsPanel').then(m => m.SettingsPanel), { ssr: false })
+const HistoryModal = dynamic(() => import('./components/HistoryModal').then(m => m.HistoryModal), { ssr: false })
+const TrashPanel = dynamic(() => import('./components/TrashPanel').then(m => m.TrashPanel), { ssr: false })
+const TemplateModal = dynamic(() => import('./components/TemplateModal'), { ssr: false })
+const RecentView = dynamic(() => import('./components/RecentView'), { ssr: false })
+const ReviewMode = dynamic(() => import('./components/ReviewMode'), { ssr: false })
 
 export type { Page }
 const lastPageKey = (userId: string) => `idee_last_page_${userId}`
@@ -188,9 +194,13 @@ export default function App({ initialPages, userId, userEmail, initialPageId }: 
     localContentsRef.current.set(pageId, list)
   }, [])
 
+  // Lancée une fois l'app affichée et le fil principal au repos : sur mobile,
+  // ce téléchargement (le corps de toutes les pages) concurrençait le premier
+  // rendu et la page qu'on vient d'ouvrir.
   useEffect(() => {
     let cancelled = false
-    ;(async () => {
+    const w = window as any
+    const run = async () => {
       const { data, error } = await createClient().from('pages').select('id, content')
       if (cancelled || error || !data) return
       const byId = new Map(data.map(r => [r.id as string, (r.content ?? '') as string]))
@@ -202,8 +212,12 @@ export default function App({ initialPages, userId, userEmail, initialPageId }: 
       // Union (pas remplacement) : ne pas « déshydrater » une page créée
       // pendant la fenêtre de chargement.
       setHydratedIds(new Set([...hydratedRef.current, ...data.map(r => r.id as string)]))
-    })()
-    return () => { cancelled = true }
+    }
+    const handle = w.requestIdleCallback ? w.requestIdleCallback(run, { timeout: 2500 }) : setTimeout(run, 1200)
+    return () => {
+      cancelled = true
+      if (w.cancelIdleCallback) w.cancelIdleCallback(handle); else clearTimeout(handle)
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -245,7 +259,9 @@ export default function App({ initialPages, userId, userEmail, initialPageId }: 
   }, [])
 
   // Track pointer Y globally — throttled via rAF to avoid layout thrashing
+  // Souris seulement : il ne sert qu'au glisser-déposer de la sidebar bureau.
   useEffect(() => {
+    if (!window.matchMedia('(pointer: fine)').matches) return
     let frameId: number
     function onPointerMove(e: PointerEvent) {
       cancelAnimationFrame(frameId)
@@ -613,8 +629,11 @@ export default function App({ initialPages, userId, userEmail, initialPageId }: 
   }
 
   function syncSelectedPage(id: string, patch: Partial<Page>) {
-    if (selected?.id === id) setSelected(prev => prev ? { ...prev, ...patch } : null)
-    if (selectedRight?.id === id) setSelectedRight(prev => prev ? { ...prev, ...patch } : null)
+    // L'id est revérifié dans le updater : appliquée en différé (frappe en
+    // transition), la mise à jour ne doit pas atterrir sur la page ouverte
+    // entre-temps.
+    if (selected?.id === id) setSelected(prev => prev?.id === id ? { ...prev, ...patch } : prev)
+    if (selectedRight?.id === id) setSelectedRight(prev => prev?.id === id ? { ...prev, ...patch } : prev)
   }
 
   // Écritures « fire-and-forget » : vérifie l'erreur Supabase et prévient
@@ -707,9 +726,15 @@ export default function App({ initialPages, userId, userEmail, initialPageId }: 
     if (!targetId) return
     const updated_at = new Date().toISOString()
     recordLocalContent(targetId, content) // pour reconnaître l'écho Realtime
-    syncSelectedPage(targetId, { content, updated_at })
-    setPages(prev => prev.map(p => p.id === targetId ? { ...p, content, updated_at } : p))
     queueSave(targetId, { content })
+    // L'éditeur garde lui-même le texte : l'état de l'app n'a pas à suivre la
+    // frappe en temps réel. En transition, ce re-rendu de toute l'app (liste
+    // mobile comprise, montée sous le tiroir) cède la main aux frappes
+    // suivantes au lieu de les retarder.
+    startTransition(() => {
+      syncSelectedPage(targetId, { content, updated_at })
+      setPages(prev => prev.map(p => p.id === targetId ? { ...p, content, updated_at } : p))
+    })
   }
 
   async function deletePage(id: string) {
@@ -1569,8 +1594,12 @@ export default function App({ initialPages, userId, userEmail, initialPageId }: 
                     />
                   )}
                   {hydratedIds.has(selected.id) ? (
+                    // `isMobile` dans la clé : l'éditeur fixe ses extensions à
+                    // sa création, et `isMobile` vaut false au premier rendu —
+                    // sans remontage, un lien ouvert sur téléphone gardait
+                    // poignées de glisser et contrôles de tableau du bureau.
                     <Editor
-                      key={`${selected.id}:${editorNonce}`}
+                      key={`${selected.id}:${editorNonce}:${isMobile ? 'm' : 'd'}`}
                       page={selected}
                       pages={[...activePages, ...journalEntries]}
                       onUpdate={content => updateContent(content, selected.id)}

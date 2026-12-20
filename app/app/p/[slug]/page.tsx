@@ -21,10 +21,12 @@ export default async function PageSlugRoute({ params }: { params: { slug: string
   const parts = params.slug.split('--')
   const pageId = parts[parts.length - 1]
 
-  const { data: pages } = await supabase
-    .from('pages')
-    .select(PAGE_META_COLUMNS)
-    .order('position', { ascending: true })
+  // Métadonnées et contenu de la page ouverte (chemin critique : affichage
+  // immédiat), en parallèle plutôt que l'un après l'autre.
+  const [{ data: pages }, { data: contentRow }] = await Promise.all([
+    supabase.from('pages').select(PAGE_META_COLUMNS).order('position', { ascending: true }),
+    supabase.from('pages').select('content').eq('id', pageId).single(),
+  ])
 
   // Vérifier que la page existe et appartient à l'utilisateur
   const page = (pages || []).find(p => p.id === pageId && !p.deleted_at)
@@ -34,12 +36,6 @@ export default async function PageSlugRoute({ params }: { params: { slug: string
   const canonical = `${slugify(page.title || 'sans-titre')}--${page.id}`
   if (params.slug !== canonical) redirect(`/app/p/${canonical}`)
 
-  // Contenu de la page ouverte (chemin critique : affichage immédiat).
-  const { data: contentRow } = await supabase
-    .from('pages')
-    .select('content')
-    .eq('id', pageId)
-    .single()
   const initialPages = (pages || []).map(p =>
     p.id === pageId ? { ...p, content: contentRow?.content ?? '' } : p
   )
