@@ -70,6 +70,15 @@ recharge dès qu'aucune saisie n'est en cours ; `VersionToast` annonce ensuite
   et React plante (`removeChild`/`insertBefore`). Le masquer par `shouldShow`
   ou le régler par `tippyOptions` (z-index 49, sous les fenêtres z-50).
 
+## Ouverture
+
+Trois relais qui doivent rester identiques au pixel : image de démarrage iOS
+(`public/splash/`, générée par `scripts/make-splash.py`), puis `AppSplash`
+(fond `--accent`, disque blanc de 96 px au centre, sans animation d'entrée),
+puis l'iris. Si l'accent ou la taille du disque change, régénérer les images.
+Aucune feuille de style externe dans le `<head>` : elle retarderait le premier
+affichage (polices servies depuis `public/fonts/`, `app/fonts.css`).
+
 ## Icônes
 
 Règle du design system : icônes Tabler au trait uniquement. La police n'est

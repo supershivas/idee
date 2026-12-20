@@ -2,6 +2,26 @@ import './globals.css'
 // Sous-ensemble des icônes Tabler (scripts/subset-icons.py) : 19 Ko au lieu
 // des ~865 Ko de la police complète servie par jsDelivr.
 import './tabler-icons.css'
+import './fonts.css'
+
+// Images de démarrage iOS (scripts/make-splash.py) : sans elles, la PWA
+// affiche un écran blanc entre le toucher sur l'icône et l'arrivée de la page.
+// Elles reproduisent l'écran d'ouverture (fond rouge, disque blanc centré).
+const SPLASH_SCREENS = [
+  { w: 320, h: 568, dpr: 2, src: '/splash/iphone-640x1136.png' },
+  { w: 375, h: 667, dpr: 2, src: '/splash/iphone-750x1334.png' },
+  { w: 414, h: 736, dpr: 3, src: '/splash/iphone-1242x2208.png' },
+  { w: 375, h: 812, dpr: 3, src: '/splash/iphone-1125x2436.png' },
+  { w: 414, h: 896, dpr: 2, src: '/splash/iphone-828x1792.png' },
+  { w: 414, h: 896, dpr: 3, src: '/splash/iphone-1242x2688.png' },
+  { w: 390, h: 844, dpr: 3, src: '/splash/iphone-1170x2532.png' },
+  { w: 428, h: 926, dpr: 3, src: '/splash/iphone-1284x2778.png' },
+  { w: 393, h: 852, dpr: 3, src: '/splash/iphone-1179x2556.png' },
+  { w: 430, h: 932, dpr: 3, src: '/splash/iphone-1290x2796.png' },
+  { w: 402, h: 874, dpr: 3, src: '/splash/iphone-1206x2622.png' },
+  { w: 440, h: 956, dpr: 3, src: '/splash/iphone-1320x2868.png' },
+  { w: 420, h: 912, dpr: 3, src: '/splash/iphone-1260x2736.png' },
+]
 import PwaUpdater from './PwaUpdater'
 import ServiceWorkerRegister from './ServiceWorkerRegister'
 import { getBuildId } from '@/lib/buildId'
@@ -71,10 +91,14 @@ export default function RootLayout({
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
         <meta name="mobile-web-app-capable" content="yes" />
 
-        {/* Polices Playfair Display / Inter */}
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+        {SPLASH_SCREENS.map(s => (
+          <link key={s.src} rel="apple-touch-startup-image" href={s.src}
+            media={`(device-width: ${s.w}px) and (device-height: ${s.h}px) and (-webkit-device-pixel-ratio: ${s.dpr}) and (orientation: portrait)`} />
+        ))}
+
+        {/* Polices Playfair Display / Inter, servies par l'app (fonts.css) */}
+        <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/playfair-display-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
 
       </head>
 

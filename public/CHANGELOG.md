@@ -1,5 +1,10 @@
 # Historique des versions
 
+## 1.40.3 — 2026-12-20
+- Au lancement de l'app installée sur iPhone : écran rouge et cercle blanc immédiatement, au lieu d'un écran blanc
+- Le cercle d'ouverture ne bouge plus : il est d'emblée à sa place et à sa taille, jusqu'à l'effet de lentille
+- Polices servies par l'app : l'écran d'ouverture s'affiche plus tôt
+
 ## 1.40.2 — 2026-12-20
 - Ouverture plus rapide sur téléphone : les icônes pèsent 19 Ko au lieu de 865 Ko, et le contenu des notes se charge après l'affichage
 - Frappe plus fluide dans les longues notes, boutons des listes agrandis au doigt (44 px), plus de double toucher sur iPhone

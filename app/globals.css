@@ -891,10 +891,11 @@ html.splash-up.splash-closing, html.splash-up.splash-closing body {
 .app-splash-mark {
   position: relative; z-index: 1;
   width: 96px; height: 96px; border-radius: 50%; background: #fff;
-  animation: splash-in 480ms cubic-bezier(.22,1,.36,1) both,
-             splash-breathe 1900ms cubic-bezier(.45,0,.55,1) 480ms infinite;
+  /* Aucune entrée animée : le disque est là d'emblée, à sa taille et à sa
+     place — exactement celles de l'image de démarrage iOS (public/splash),
+     qui le précède. Un fondu ou un grossissement se verrait au relais. */
+  animation: splash-breathe 1900ms cubic-bezier(.45,0,.55,1) infinite;
 }
-@keyframes splash-in { from { opacity: 0; transform: scale(.86) } to { opacity: 1; transform: scale(1) } }
 /* La respiration part et revient à la même échelle : la jonction entre deux
    tours est invisible, quel que soit le nombre de tours — l'attente peut donc
    durer ce qu'elle veut. */
@@ -972,7 +973,7 @@ html.splash-up.splash-closing, html.splash-up.splash-closing body {
 
 @media (prefers-reduced-motion: reduce) {
   .app-splash-bar::before { animation: none; width: 100%; opacity: .6 }
-  .app-splash-mark { animation: splash-in 200ms linear both }
+  .app-splash-mark { animation: none }
   .app-splash-ring { display: none }
   .app-splash.is-out { background: var(--accent); animation: splash-fade 200ms linear forwards }
   .app-splash.is-out::after { display: none }
