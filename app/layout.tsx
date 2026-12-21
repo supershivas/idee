@@ -68,8 +68,14 @@ export default function RootLayout({
             Il pose au passage `splash-up` sur `/app` : le fond du document
             reste visible sous la vue web dans la zone de l'indicateur
             d'accueil, et c'est la seule surface qui puisse y répondre.
-            `AppSplash` l'accorde ensuite à l'app. */}
-        <script dangerouslySetInnerHTML={{ __html: "try{var t=localStorage.getItem('idee-theme')||'system';if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark');if(location.pathname.indexOf('/app')===0)document.documentElement.classList.add('splash-up')}catch(e){}" }} />
+            `AppSplash` l'accorde ensuite à l'app.
+
+            Dans l'app installée, il note aussi la hauteur de l'écran
+            (`--splash-h`) : la vue web d'iOS démarre plus courte que l'écran
+            (~47 pt de moins en bas) puis s'agrandit quelques instants plus
+            tard ; centré sur elle, le disque sautait de 24 pt. Centré sur
+            l'écran, il ne bouge plus. */}
+        <script dangerouslySetInnerHTML={{ __html: "try{var t=localStorage.getItem('idee-theme')||'system';if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark');if(location.pathname.indexOf('/app')===0){var d=document.documentElement;d.classList.add('splash-up');if(navigator.standalone){var a=screen.width,b=screen.height;d.style.setProperty('--splash-h',(matchMedia('(orientation: landscape)').matches?Math.min(a,b):Math.max(a,b))+'px');d.classList.add('splash-screen')}}}catch(e){}" }} />
 
         {/* Favicon standard */}
         <link rel="icon" href="/favicon-32x32.png" />

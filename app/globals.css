@@ -867,6 +867,14 @@ input, textarea {
   background: var(--accent);
 }
 @media (min-width: 768px) { .app-splash { display: none } }
+/* App installée (iPhone) : le calque prend la hauteur de l'écran physique à
+   partir de son bord haut (la vue web y commence, barre d'état translucide),
+   au lieu de suivre la fenêtre. Mesuré sur vidéo : la vue web démarre à
+   797 pt sur un écran de 844, puis passe à 844 — un calque calé sur elle
+   centrait le disque 24 pt trop haut puis le laissait tomber ; et les marges
+   négatives des zones de sécurité, une fois la fenêtre pleine, le laissaient
+   encore 6 pt au-dessus du centre de l'image de démarrage. */
+html.splash-screen .app-splash { top: 0; bottom: auto; height: var(--splash-h); }
 
 /* La bande d'environ 48px sous l'app (mesurée sur capture) n'est pas un trou
    dans ce calque : c'est le fond du document, que l'iPhone laisse voir sous la

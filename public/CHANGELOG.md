@@ -1,5 +1,8 @@
 # Historique des versions
 
+## 1.40.4 — 2026-12-21
+- Le cercle d'ouverture ne saute plus : il reste centré sur l'écran pendant tout le chargement
+
 ## 1.40.3 — 2026-12-20
 - Au lancement de l'app installée sur iPhone : écran rouge et cercle blanc immédiatement, au lieu d'un écran blanc
 - Le cercle d'ouverture ne bouge plus : il est d'emblée à sa place et à sa taille, jusqu'à l'effet de lentille
