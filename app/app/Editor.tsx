@@ -287,7 +287,7 @@ function EditorZone({ editor, page, pages, onNavigate, isMobile, afterContent }:
     <div className="flex-1 overflow-y-auto relative">
       <EditorContent
         editor={editor}
-        className="prose max-w-none py-6 md:py-6"
+        className={`prose max-w-none py-6 md:py-6${afterContent ? ' has-after-content' : ''}`}
         style={{ paddingLeft: isMobile ? '16px' : '52px', paddingRight: isMobile ? '16px' : '52px' }}
       />
       {afterContent}
