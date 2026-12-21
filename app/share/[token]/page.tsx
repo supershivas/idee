@@ -20,7 +20,9 @@ export default async function SharePage({ params }: { params: { token: string } 
 
   const { data: page } = await supabase
     .from('pages')
-    .select('*')
+    // Colonnes explicites : anon n'a pas le droit de lire portal_config
+    // (migration 0004), et `*` échouerait.
+    .select('id, title, icon, content, comments_enabled')
     .eq('share_token', params.token)
     .eq('is_shared', true)
     .single()
