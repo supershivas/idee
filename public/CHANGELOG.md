@@ -1,5 +1,10 @@
 # Historique des versions
 
+## 1.41.0 — 2026-12-21
+- Portails automatiques : une page qui affiche toute seule, en cartes, les pages de certains tags, rangées en sections (« Nouveau portail » ou « Convertir en portail »)
+- Bloc repliable « 🔗 Mentionné dans » en bas de chaque page
+- Réglages › Tags : renommer un tag ou en fusionner deux sur toutes les pages
+
 ## 1.40.3 — 2026-12-20
 - Au lancement de l'app installée sur iPhone : écran rouge et cercle blanc immédiatement, au lieu d'un écran blanc
 - Le cercle d'ouverture ne bouge plus : il est d'emblée à sa place et à sa taille, jusqu'à l'effet de lentille
