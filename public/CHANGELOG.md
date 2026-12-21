@@ -1,5 +1,8 @@
 # Historique des versions
 
+## 1.41.1 — 2026-12-21
+- Supprime le grand vide entre l'introduction d'un portail et ses sections
+
 ## 1.41.0 — 2026-12-21
 - Portails automatiques : une page qui affiche toute seule, en cartes, les pages de certains tags, rangées en sections (« Nouveau portail » ou « Convertir en portail »)
 - Bloc repliable « 🔗 Mentionné dans » en bas de chaque page
