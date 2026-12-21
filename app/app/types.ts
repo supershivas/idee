@@ -1,4 +1,29 @@
-export type PageType = 'page' | 'journal'
+export type PageType = 'page' | 'journal' | 'portal'
+
+// --- Portails automatiques (colonne pages.portal_config, migration 0004) ---
+// Format stocké et exporté tel quel ; lib/portal.ts le normalise à la
+// lecture (champs manquants, anciens formats) via normalizePortalConfig.
+export const PORTAL_CONFIG_VERSION = 1
+export type PortalSort = 'title' | 'updated' | 'created'
+export type PortalSection = {
+  id?: string            // clé stable pour le glisser-déposer, générée si absente
+  title: string          // ex. « 🪐 Planètes et lunes »
+  tags_any: string[]     // au moins un de ces tags (vide = aucune contrainte)
+  tags_all?: string[]    // tous ces tags
+  exclude_tags?: string[] // aucun de ces tags
+}
+// Une entrée « À écrire » : un simple titre, ou un titre et ses tags.
+export type PortalTodo = string | { title: string; tags?: string[] }
+export type PortalConfig = {
+  version?: number           // PORTAL_CONFIG_VERSION ; absent = 1
+  main_tag?: string | null   // tag du thème (section « Autres pages du thème »)
+  intro_from_content?: boolean
+  sections: PortalSection[]
+  sort?: PortalSort
+  show_summary?: boolean
+  show_todo?: boolean
+  todo?: PortalTodo[]
+}
 
 // État de la sauvegarde différée (contenu + titre) :
 // 'pending' = modifications en attente d'envoi, 'saving' = écriture en cours,
@@ -24,6 +49,7 @@ export type Page = {
   share_token?: string | null
   comments_enabled?: boolean
   full_width?: boolean
+  portal_config?: PortalConfig | null
 }
 export function formatSubtitle(date: string) {
   return new Date(date).toLocaleString('fr-FR', {
