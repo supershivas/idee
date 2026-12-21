@@ -76,6 +76,17 @@ recharge dès qu'aucune saisie n'est en cours ; `VersionToast` annonce ensuite
   n'est pas ajoutée à ce `grant select (...)`. Jamais de `select('*')` côté
   anonyme (`app/share/`, `app/api/`).
 
+## Portails
+
+Une page de type `portal` affiche, sous son texte (l'introduction), des
+sections de cartes calculées à partir des tags (`lib/portal.ts`,
+`components/portal/`). Le calcul se fait sur les pages en mémoire, jamais
+par requête. Sa configuration est `pages.portal_config` (jsonb, champ
+`version`) : toujours la lire par `normalizePortalConfig`. Renommer un tag
+passe par `lib/tagOps.ts`, qui met aussi à jour les configurations de
+portail. Les pages taguées `portail` (anciens portails manuels) sont exclues
+des sections.
+
 ## Ouverture
 
 Trois relais qui doivent rester identiques au pixel : image de démarrage iOS
