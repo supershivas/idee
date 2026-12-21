@@ -193,7 +193,7 @@ function MetaDates({ page, onCreatedAtChange }: { page: Page; onCreatedAtChange?
   )
 }
 
-export function PageHeader({ page, pages, userId, saveState, isMobile, onBack, onSelectPage, onTitleChange, onIconChange, onTagsChange, onToggleFavorite, onDelete, onConvertToJournal, onToggleFullWidth, onMoveTo, onCreatedAtChange, onRestore, onShareUpdate, onSummaryUpdate, onTagClick }: {
+export function PageHeader({ page, pages, userId, saveState, isMobile, onBack, onSelectPage, onTitleChange, onIconChange, onTagsChange, onToggleFavorite, onDelete, onConvertToJournal, onToggleFullWidth, onMoveTo, onCreatedAtChange, onRestore, onShareUpdate, onSummaryUpdate, onTagClick, onConfigurePortal, onTogglePortal }: {
   page: Page; pages: Page[]; userId: string; saveState: SaveState; isMobile: boolean
   onBack: () => void; onSelectPage: (p: Page) => void; onTitleChange: (v: string) => void
   onIconChange: (emoji: string) => void; onTagsChange: (tags: string[]) => void
@@ -203,10 +203,13 @@ export function PageHeader({ page, pages, userId, saveState, isMobile, onBack, o
   onCreatedAtChange?: (iso: string) => void; onRestore: (title: string, content: string) => void
   onShareUpdate: (updates: Partial<Page>) => void; onSummaryUpdate?: (summary: string | null) => void
   onTagClick?: (tag: string) => void
+  onConfigurePortal?: () => void
+  onTogglePortal?: () => void
 }) {
   const [showIconPicker, setShowIconPicker] = useState(false)
   const [showComments, setShowComments] = useState(false)
   const isJournal = page.type === 'journal'
+  const isPortal = page.type === 'portal'
   const titleRef = useRef<HTMLTextAreaElement>(null)
   useLayoutEffect(() => {
     const el = titleRef.current
@@ -258,9 +261,23 @@ export function PageHeader({ page, pages, userId, saveState, isMobile, onBack, o
               {totalCommentCount > 0 && <span className="font-medium text-[11px]">{totalCommentCount}</span>}
             </button>
           )}
+          {isPortal && onConfigurePortal && (
+            <button
+              type="button"
+              onClick={onConfigurePortal}
+              className="u-hover-bg flex items-center gap-1.5 text-xs px-2 h-8 rounded-lg"
+              style={{ color: 'var(--text-secondary)' }}
+              title="Configurer le portail"
+            >
+              <i className="ti ti-settings" style={{ fontSize: '15px' }} />
+              <span>Configurer le portail</span>
+            </button>
+          )}
           <ActionsMenu
             onDelete={onDelete}
-            onConvertToJournal={isJournal ? undefined : onConvertToJournal}
+            onConvertToJournal={isJournal || isPortal ? undefined : onConvertToJournal}
+            onTogglePortal={isJournal ? undefined : onTogglePortal}
+            isPortal={isPortal}
             onToggleFullWidth={!isMobile && !isJournal ? onToggleFullWidth : undefined}
             onMoveTo={isJournal ? undefined : onMoveTo}
             fullWidth={page.full_width}
@@ -305,9 +322,23 @@ export function PageHeader({ page, pages, userId, saveState, isMobile, onBack, o
             {totalCommentCount > 0 && <span className="font-medium text-[11px]">{totalCommentCount}</span>}
           </button>
         )}
+        {isPortal && onConfigurePortal && (
+          <button
+            type="button"
+            onClick={onConfigurePortal}
+            className="flex items-center gap-1.5 text-xs px-2 rounded-md"
+            style={{ color: 'var(--text-secondary)', minHeight: '44px' }}
+            aria-label="Configurer le portail"
+          >
+            <i className="ti ti-settings" style={{ fontSize: '16px' }} />
+            <span>Configurer</span>
+          </button>
+        )}
         <ActionsMenu
           onDelete={onDelete}
-          onConvertToJournal={isJournal ? undefined : onConvertToJournal}
+          onConvertToJournal={isJournal || isPortal ? undefined : onConvertToJournal}
+          onTogglePortal={isJournal ? undefined : onTogglePortal}
+          isPortal={isPortal}
           onMoveTo={isJournal ? undefined : onMoveTo}
           footer={<MetaDates page={page} onCreatedAtChange={onCreatedAtChange} />}
         >
