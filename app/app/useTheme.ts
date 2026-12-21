@@ -24,7 +24,8 @@ export function useTheme() {
       // recopier la valeur ici : les couleurs restent dans globals.css.
       const bg = getComputedStyle(root).getPropertyValue('--app-bg').trim()
       const meta = document.querySelector('meta[name="theme-color"]')
-      if (meta && bg) meta.setAttribute('content', bg)
+      // Sauf pendant l'ouverture : elle garde l'accent (voir app/app/layout.tsx).
+      if (meta && bg && !root.classList.contains('splash-up')) meta.setAttribute('content', bg)
     }
 
     apply()
