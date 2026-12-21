@@ -14,7 +14,7 @@ function formatUpdatedAt(iso: string) {
 
 
 // ── SettingsPanel ─────────────────────────────────────────────────────────────
-export function SettingsPanel({ onClose, onLogout, onImport, pages, userId, userEmail, onShowTrash, onShowReview, onShowRecent }: {
+export function SettingsPanel({ onClose, onLogout, onImport, pages, userId, userEmail, onShowTrash, onShowReview, onShowRecent, onShowTags }: {
   onClose: () => void
   onLogout: () => void
   onImport: (pages: Omit<Page, 'user_id'>[]) => Promise<{ count: number; errors: number }>
@@ -27,6 +27,8 @@ export function SettingsPanel({ onClose, onLogout, onImport, pages, userId, user
   onShowTrash?: () => void
   onShowReview?: () => void
   onShowRecent?: () => void
+  // Réglages › Tags : renommer et fusionner (TagsManager.tsx).
+  onShowTags?: () => void
 }) {
   const { theme, setTheme } = useTheme()
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -243,6 +245,17 @@ export function SettingsPanel({ onClose, onLogout, onImport, pages, userId, user
                   </div>
                 ))}
               </div>
+
+              {onShowTags && (
+                <button onClick={onShowTags}
+                  className="u-hover-bg w-full flex items-center gap-3 px-4 py-3 mt-2 rounded-xl text-sm text-left"
+                  style={{ color: 'var(--text-primary)', background: 'var(--selected-bg)', minHeight: 44 }}>
+                  <i className="ti ti-tags" style={{ fontSize: '15px', width: 18, opacity: 0.6 }} />
+                  <span className="flex-1">Tags</span>
+                  <span className="text-xs" style={{ color: 'var(--text-muted)' }}>Renommer, fusionner</span>
+                  <i className="ti ti-chevron-right" style={{ fontSize: '13px', color: 'var(--text-faint)' }} />
+                </button>
+              )}
 
               {/* Le poids réel des notes est sur le serveur — c'est la question
                   qu'on se pose vraiment en regardant « stockage ». Ce que l'app
