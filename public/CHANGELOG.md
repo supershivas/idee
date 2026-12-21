@@ -5,6 +5,19 @@
 - Bloc repliable « 🔗 Mentionné dans » en bas de chaque page
 - Réglages › Tags : renommer un tag ou en fusionner deux sur toutes les pages
 
+## 1.40.7 — 2026-12-21
+- Plus de bande claire ou sombre en bas de l'écran rouge à l'ouverture de l'app installée
+- Retire les mesures affichées pendant l'ouverture
+
+## 1.40.6 — 2026-12-21
+- Diagnostic temporaire : des mesures s'affichent pendant l'ouverture de l'app installée
+
+## 1.40.5 — 2026-12-21
+- Plus de bande claire en bas de l'écran rouge à l'ouverture de l'app installée
+
+## 1.40.4 — 2026-12-21
+- Le cercle d'ouverture ne saute plus : il reste centré sur l'écran pendant tout le chargement
+
 ## 1.40.3 — 2026-12-20
 - Au lancement de l'app installée sur iPhone : écran rouge et cercle blanc immédiatement, au lieu d'un écran blanc
 - Le cercle d'ouverture ne bouge plus : il est d'emblée à sa place et à sa taille, jusqu'à l'effet de lentille

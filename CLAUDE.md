@@ -93,6 +93,13 @@ Trois relais qui doivent rester identiques au pixel : image de démarrage iOS
 (`public/splash/`, générée par `scripts/make-splash.py`), puis `AppSplash`
 (fond `--accent`, disque blanc de 96 px au centre, sans animation d'entrée),
 puis l'iris. Si l'accent ou la taille du disque change, régénérer les images.
+Dans l'app installée, iOS démarre la vue web plus courte que l'écran puis
+l'agrandit : `AppSplash` se cale donc sur la hauteur de l'écran (`--splash-h`,
+posée par le script du `<head>`), jamais sur la fenêtre. Pendant ce
+changement de taille, le calque rouge laisse deux images le bas à découvert :
+l'app reste donc en `visibility: hidden` jusqu'à l'iris (`globals.css`). Les images de
+démarrage ne sont lues qu'à l'ajout à l'écran d'accueil : après les avoir
+changées, supprimer l'icône et la rajouter.
 Aucune feuille de style externe dans le `<head>` : elle retarderait le premier
 affichage (polices servies depuis `public/fonts/`, `app/fonts.css`).
 
