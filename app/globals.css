@@ -1162,3 +1162,12 @@ html.splash-up.splash-closing, html.splash-up.splash-closing body {
   .portal-tag-chip button:hover { color: var(--text-primary); }
   .portal-link-btn:hover { text-decoration: underline; }
 }
+
+/* Réglages › Tags (TagsManager.tsx) */
+.tags-manager-list { list-style: none; margin: 0; padding: 0; }
+.tags-manager-row {
+  display: flex; align-items: center; gap: 8px; min-height: 48px;
+  border-bottom: 1px solid var(--border-light);
+}
+.tags-manager-name { flex: 1; min-width: 0; font-size: 14px; color: var(--text-primary); overflow-wrap: anywhere; }
+.tags-manager-edit { flex: 1; display: flex; flex-direction: column; gap: 8px; padding: 10px 0; }
