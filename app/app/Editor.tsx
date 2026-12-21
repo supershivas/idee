@@ -282,7 +282,7 @@ function ImageNodeView({ node }: any) {
   )
 }
 // Le « + » d'ajout de bloc vit avec la poignée de bloc (DragHandle.tsx).
-function EditorZone({ editor, page, pages, onNavigate, isMobile }: any) {
+function EditorZone({ editor, page, pages, onNavigate, isMobile, afterContent }: any) {
   return (
     <div className="flex-1 overflow-y-auto relative">
       <EditorContent
@@ -290,16 +290,19 @@ function EditorZone({ editor, page, pages, onNavigate, isMobile }: any) {
         className="prose max-w-none py-6 md:py-6"
         style={{ paddingLeft: isMobile ? '16px' : '52px', paddingRight: isMobile ? '16px' : '52px' }}
       />
+      {afterContent}
       <Backlinks currentPage={page} pages={pages} onNavigate={onNavigate} />
     </div>
   )
 }
-export default function Editor({ page, pages, onUpdate, onAddSubpage, onNavigate, onCreatePage, userId, isMobile, focusMode }: {
+export default function Editor({ page, pages, onUpdate, onAddSubpage, onNavigate, onCreatePage, userId, isMobile, focusMode, afterContent }: {
   page: Page, pages: Page[], onUpdate: (content: string) => void
   onAddSubpage: () => void, onNavigate: (page: Page) => void, userId: string, isMobile: boolean
   // Crée une page et la renvoie, sans y naviguer : on est en train d'écrire ici.
   onCreatePage?: (title: string, parentId: string | null) => Promise<Page | null>
   focusMode?: boolean
+  // Rendu sous le texte, avant les rétroliens (partie générée d'un portail).
+  afterContent?: ReactNode
 }) {
   // `null` = fermée. Une chaîne = ouverte, avec cette saisie initiale — `[[`
   // sur une sélection la pré-remplit du texte sélectionné.
@@ -841,7 +844,7 @@ Image.extend({
           remonter au-dessus du clavier, de la barre d'accessoires iOS et de
           notre barre de style — sinon la fin d'une note reste inatteignable. */}
       <div style={isMobile && editing ? { paddingBottom: kbAnchor.hidden + 64 } : undefined}>
-        <EditorZone editor={editor} page={page} pages={pages} onNavigate={onNavigate} isMobile={isMobile} />
+        <EditorZone editor={editor} page={page} pages={pages} onNavigate={onNavigate} isMobile={isMobile} afterContent={afterContent} />
       </div>
 
       {/* Barre de style mobile : fixée juste au-dessus du clavier pendant
