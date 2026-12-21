@@ -36,6 +36,8 @@ import { toast, Toaster } from './components/Toast'
 import VersionToast from './components/VersionToast'
 import type { Template } from './components/TemplateModal'
 import QuickCapture from './components/QuickCapture'
+import PortalView from './components/portal/PortalView'
+import { createTodoPage, normalizePortalConfig, type PortalTodoEntry } from '@/lib/portal'
 import dynamic from 'next/dynamic'
 
 // Panneaux ouverts à la demande : hors du bundle initial, chargés au premier
@@ -620,6 +622,45 @@ export default function App({ initialPages, userId, userEmail, initialPageId }: 
     if (error || !data) { toast('Impossible de créer l\'entrée — vérifiez votre connexion.', 'error'); return }
     markHydrated(data.id)
     setPages(prev => [...prev, data]); selectPage(data); setShowJournal(false)
+  }
+
+  // Page créée depuis la liste « À écrire » d'un portail : elle reçoit les
+  // tags de la section, l'entrée quitte la liste, et la page s'ouvre.
+  async function createFromTodo(portal: Page, entry: PortalTodoEntry) {
+    const { page, portal_config } = await createTodoPage({
+      userId, portal, title: entry.title, tags: entry.tags, position: pages.length,
+    })
+    if (!page) { toast('Impossible de créer la page — vérifiez votre connexion.', 'error'); return }
+    markHydrated(page.id)
+    setPages(prev => [
+      ...prev.map(p => p.id === portal.id && portal_config ? { ...p, portal_config } : p),
+      ...(prev.some(p => p.id === page.id) ? [] : [page]),
+    ])
+    if (portal_config) syncSelectedPage(portal.id, { portal_config })
+    selectPage(page); setJustCreatedId(page.id)
+    const parentId = page.parent_id
+    if (parentId) setOpenMap(o => ({ ...o, [parentId]: true }))
+  }
+
+  // Partie générée d'un portail (sous son introduction). La configuration
+  // et les tags sont lus dans `pages`, tenu à jour en temps réel, plutôt que
+  // dans la copie `selected`.
+  function renderPortal(page: Page, onNavigate: (p: Page) => void) {
+    if (page.type !== 'portal') return undefined
+    const live = pages.find(p => p.id === page.id) || page
+    return (
+      <PortalView
+        portal={live}
+        pages={pages}
+        onNavigate={onNavigate}
+        onCreateFromTodo={entry => createFromTodo(live, entry)}
+      />
+    )
+  }
+  function portalWithoutIntro(page: Page) {
+    if (page.type !== 'portal') return false
+    const live = pages.find(p => p.id === page.id) || page
+    return !normalizePortalConfig(live.portal_config).intro_from_content
   }
 
   async function convertToJournal(id: string) {
@@ -1593,7 +1634,9 @@ export default function App({ initialPages, userId, userEmail, initialPageId }: 
                       onAddSubpage={() => addPage(selected.id)}
                     />
                   )}
-                  {hydratedIds.has(selected.id) ? (
+                  {portalWithoutIntro(selected) ? (
+                    renderPortal(selected, p => { selectPage(p); if (p.type === 'journal') setShowJournal(false) })
+                  ) : hydratedIds.has(selected.id) ? (
                     // `isMobile` dans la clé : l'éditeur fixe ses extensions à
                     // sa création, et `isMobile` vaut false au premier rendu —
                     // sans remontage, un lien ouvert sur téléphone gardait
@@ -1609,6 +1652,7 @@ export default function App({ initialPages, userId, userEmail, initialPageId }: 
                       userId={userId}
                       isMobile={isMobile}
                       focusMode={sidebarHidden}
+                      afterContent={renderPortal(selected, p => { selectPage(p); if (p.type === 'journal') setShowJournal(false) })}
                     />
                   ) : (
                     <ContentLoading isMobile={isMobile} />
@@ -1684,7 +1728,9 @@ export default function App({ initialPages, userId, userEmail, initialPageId }: 
                       onAddSubpage={() => addPage(selectedRight.id)}
                     />
                   )}
-                  {hydratedIds.has(selectedRight.id) ? (
+                  {portalWithoutIntro(selectedRight) ? (
+                    renderPortal(selectedRight, p => selectPageRight(p))
+                  ) : hydratedIds.has(selectedRight.id) ? (
                     <Editor
                       key={`right-${selectedRight.id}:${editorNonce}`}
                       page={selectedRight}
@@ -1696,6 +1742,7 @@ export default function App({ initialPages, userId, userEmail, initialPageId }: 
                       userId={userId}
                       isMobile={false}
                       focusMode={false}
+                      afterContent={renderPortal(selectedRight, p => selectPageRight(p))}
                     />
                   ) : (
                     <ContentLoading isMobile={false} />
