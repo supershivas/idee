@@ -1,5 +1,5 @@
 -- Convertit les six portails manuels (tag « portail ») en portails automatiques.
--- Exécuté le 2026-12-21. Rejouable : ne fait rien sur une page déjà de type 'portal'.
+-- Exécuté le 2026-12-21. À ne lancer qu'une fois : les ajouts de tags ne sont pas rejouables.
 -- 1. L'ancien contenu (listes de liens écrites à la main) est copié dans page_history :
 --    il se restaure depuis l'historique de la page.
 -- 2. Chaque section reçoit un tag ; il est ajouté aux pages que la section listait.
