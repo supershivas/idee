@@ -875,6 +875,15 @@ input, textarea {
    négatives des zones de sécurité, une fois la fenêtre pleine, le laissaient
    encore 6 pt au-dessus du centre de l'image de démarrage. */
 html.splash-screen .app-splash { top: 0; bottom: auto; height: var(--splash-h); }
+/* L'app ne se dessine pas sous l'écran d'ouverture avant l'iris. Mesuré sur
+   iPhone : au lancement la fenêtre passe de 844 à 797 pt puis revient à 844,
+   et pendant deux images le calque rouge n'est pas encore repeint sur les
+   47 pt rendus — on y voyait le bas de l'app. Masquée, elle laisse voir le
+   fond du document, rouge lui aussi. `visibility` et non `display` : la mise
+   en page se fait quand même, l'app est prête quand l'iris s'ouvre. */
+@media (max-width: 767.98px) {
+  html.splash-up:not(.splash-closing) .app-splash ~ * { visibility: hidden; }
+}
 
 /* La bande d'environ 48px sous l'app (mesurée sur capture) n'est pas un trou
    dans ce calque : c'est le fond du document, que l'iPhone laisse voir sous la

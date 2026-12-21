@@ -22,23 +22,6 @@ const SPLASH_SCREENS = [
   { w: 440, h: 956, dpr: 3, src: '/splash/iphone-1320x2868.png' },
   { w: 420, h: 912, dpr: 3, src: '/splash/iphone-1260x2736.png' },
 ]
-// Voir le commentaire « DIAGNOSTIC TEMPORAIRE » plus bas.
-const DIAG_SCRIPT = `try{if(location.pathname.indexOf('/app')===0&&navigator.standalone){(function(){
-var d=document.documentElement,box=document.createElement('div'),probe=document.createElement('div');
-box.style.cssText='position:fixed;left:8px;right:8px;top:62%;z-index:100000;font:600 13px/1.35 ui-monospace,Menlo,monospace;color:#fff;white-space:pre;pointer-events:none;text-shadow:0 0 2px #000';
-probe.style.cssText='position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)';
-d.appendChild(box);d.appendChild(probe);
-var log=[],last='',t0=performance.now(),muts=0,stopAt=0;
-new MutationObserver(function(l){l.forEach(function(m){var n=m.target&&m.target.nodeName;if(n==='HEAD'||n==='META'){muts++;log.push(Math.round(performance.now()-t0)+' MUT '+m.type+' '+(m.attributeName||'')+' '+(n==='META'?(m.target.getAttribute('name')||''):''))}})}).observe(document.head||d,{subtree:true,childList:true,attributes:true});
-function f(){var vv=window.visualViewport,cs=getComputedStyle(probe),ae=document.activeElement;
-var cur='ih'+innerHeight+' ch'+d.clientHeight+' vv'+(vv?Math.round(vv.height)+'/'+Math.round(vv.offsetTop):'-')+' sy'+Math.round(scrollY)+' sa'+parseInt(cs.paddingTop)+'/'+parseInt(cs.paddingBottom)+' bo'+(document.body?document.body.style.overflow||'-':'?')+' ae'+(ae?ae.nodeName:'-')+(d.classList.contains('splash-closing')?' CLOSE':'')+(d.classList.contains('splash-up')?'':' DONE');
-if(cur!==last){log.push(Math.round(performance.now()-t0)+' '+cur);last=cur}
-if(log.length>14)log=log.slice(-14);box.textContent=Math.round(performance.now()-t0)+' ms\\n'+log.join('\\n');
-if(!d.classList.contains('splash-up')&&!stopAt)stopAt=performance.now()+1500;
-if(stopAt&&performance.now()>stopAt){box.remove();probe.remove();return}
-requestAnimationFrame(f)}
-f()})()}}catch(e){}`
-
 import PwaUpdater from './PwaUpdater'
 import ServiceWorkerRegister from './ServiceWorkerRegister'
 import { getBuildId } from '@/lib/buildId'
@@ -93,13 +76,6 @@ export default function RootLayout({
             tard ; centré sur elle, le disque sautait de 24 pt. Centré sur
             l'écran, il ne bouge plus. */}
         <script dangerouslySetInnerHTML={{ __html: "try{var t=localStorage.getItem('idee-theme')||'system';if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark');if(location.pathname.indexOf('/app')===0){var d=document.documentElement;d.classList.add('splash-up');if(navigator.standalone){var a=screen.width,b=screen.height;d.style.setProperty('--splash-h',(matchMedia('(orientation: landscape)').matches?Math.min(a,b):Math.max(a,b))+'px');d.classList.add('splash-screen')}}}catch(e){}" }} />
-
-        {/* DIAGNOSTIC TEMPORAIRE (v1.40.6) — à retirer. Affiche, pendant
-            l'ouverture de l'app installée, les mesures de la fenêtre à chaque
-            image, pour trouver sur vidéo ce qui fait apparaître une bande
-            claire en bas de l'écran. Ajouté à <html> et non à <body> : React
-            ne le voit pas, pas de conflit d'hydratation. */}
-        <script dangerouslySetInnerHTML={{ __html: DIAG_SCRIPT }} />
 
         {/* Favicon standard */}
         <link rel="icon" href="/favicon-32x32.png" />

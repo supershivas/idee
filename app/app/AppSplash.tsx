@@ -41,9 +41,6 @@ export default function AppSplash() {
         // de l'iris : basculer d'un coup faisait apparaître la bande du bas,
         // rouge ou claire selon le moment.
         document.documentElement.classList.add('splash-closing')
-        // `theme-color` quitte l'accent avec lui (voir app/app/layout.tsx).
-        const bg = getComputedStyle(document.documentElement).getPropertyValue('--app-bg').trim()
-        if (bg) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bg)
         outTimer = setTimeout(() => {
           setPhase('done')
           document.documentElement.classList.remove('splash-up', 'splash-closing')

@@ -1,7 +1,8 @@
 {
-  "version": "1.40.6",
+  "version": "1.40.7",
   "date": "2026-12-21",
   "changes": [
-    "Diagnostic temporaire : des mesures s'affichent pendant l'ouverture de l'app installée"
+    "Plus de bande claire ou sombre en bas de l'écran rouge à l'ouverture de l'app installée",
+    "Retire les mesures affichées pendant l'ouverture"
   ]
 }
