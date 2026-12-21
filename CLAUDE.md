@@ -70,6 +70,12 @@ recharge dès qu'aucune saisie n'est en cours ; `VersionToast` annonce ensuite
   et React plante (`removeChild`/`insertBefore`). Le masquer par `shouldShow`
   ou le régler par `tippyOptions` (z-index 49, sous les fenêtres z-50).
 
+- Le rôle `anon` ne lit de `pages` qu'une liste explicite de colonnes
+  (migration `0004_portals.sql`), pour garder `portal_config` privé. Une
+  colonne nouvelle n'est donc pas lisible par la page partagée tant qu'elle
+  n'est pas ajoutée à ce `grant select (...)`. Jamais de `select('*')` côté
+  anonyme (`app/share/`, `app/api/`).
+
 ## Ouverture
 
 Trois relais qui doivent rester identiques au pixel : image de démarrage iOS
