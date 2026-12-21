@@ -23,6 +23,7 @@ export type PortalConfig = {
   show_summary?: boolean
   show_todo?: boolean
   todo?: PortalTodo[]
+  new_page_parent_id?: string | null // parent des pages créées depuis « À écrire » (défaut : le portail)
 }
 
 // État de la sauvegarde différée (contenu + titre) :
