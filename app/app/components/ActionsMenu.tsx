@@ -30,9 +30,12 @@ function MenuButton({ icon, label, onClick, danger }: {
   )
 }
 
-export function ActionsMenu({ onDelete, onConvertToJournal, onToggleFullWidth, onMoveTo, fullWidth, children, footer }: {
+export function ActionsMenu({ onDelete, onConvertToJournal, onTogglePortal, isPortal, onToggleFullWidth, onMoveTo, fullWidth, children, footer }: {
   onDelete: () => void
   onConvertToJournal?: () => void
+  // Page normale ⇄ portail automatique (voir lib/portal.ts).
+  onTogglePortal?: () => void
+  isPortal?: boolean
   onToggleFullWidth?: () => void
   onMoveTo?: () => void
   fullWidth?: boolean
@@ -115,6 +118,13 @@ export function ActionsMenu({ onDelete, onConvertToJournal, onToggleFullWidth, o
                 icon="notebook"
                 label="Convertir en Journal"
                 onClick={() => { onConvertToJournal(); setOpen(false) }}
+              />
+            )}
+            {onTogglePortal && (
+              <MenuButton
+                icon={isPortal ? 'file-text' : 'layout-grid'}
+                label={isPortal ? 'Reconvertir en page' : 'Convertir en portail'}
+                onClick={() => { onTogglePortal(); setOpen(false) }}
               />
             )}
             {onMoveTo && (
