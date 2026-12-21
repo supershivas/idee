@@ -1,5 +1,8 @@
 # Historique des versions
 
+## 1.40.6 — 2026-12-21
+- Diagnostic temporaire : des mesures s'affichent pendant l'ouverture de l'app installée
+
 ## 1.40.5 — 2026-12-21
 - Plus de bande claire en bas de l'écran rouge à l'ouverture de l'app installée
 
