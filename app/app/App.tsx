@@ -37,7 +37,10 @@ import VersionToast from './components/VersionToast'
 import type { Template } from './components/TemplateModal'
 import QuickCapture from './components/QuickCapture'
 import PortalView from './components/portal/PortalView'
-import { createTodoPage, normalizePortalConfig, type PortalTodoEntry } from '@/lib/portal'
+import {
+  createTodoPage, createPortalPage, convertPageToPortal, convertPortalToPage, savePortalConfig,
+  normalizePortalConfig, type PortalTodoEntry, type NormalizedPortalConfig,
+} from '@/lib/portal'
 import dynamic from 'next/dynamic'
 
 // Panneaux ouverts à la demande : hors du bundle initial, chargés au premier
@@ -48,6 +51,7 @@ const TrashPanel = dynamic(() => import('./components/TrashPanel').then(m => m.T
 const TemplateModal = dynamic(() => import('./components/TemplateModal'), { ssr: false })
 const RecentView = dynamic(() => import('./components/RecentView'), { ssr: false })
 const ReviewMode = dynamic(() => import('./components/ReviewMode'), { ssr: false })
+const PortalConfigModal = dynamic(() => import('./components/portal/PortalConfigModal'), { ssr: false })
 
 export type { Page }
 const lastPageKey = (userId: string) => `idee_last_page_${userId}`
@@ -85,6 +89,8 @@ export default function App({ initialPages, userId, userEmail, initialPageId }: 
   const [justCreatedId, setJustCreatedId] = useState<string | null>(null)
   const [showMore, setShowMore] = useState(false)
   const [showTemplateModal, setShowTemplateModal] = useState(false)
+  // Portail dont la modale de configuration est ouverte (id), sinon null.
+  const [portalConfigId, setPortalConfigId] = useState<string | null>(null)
   const [showQuickCapture, setShowQuickCapture] = useState(false)
   const [showRecent, setShowRecent] = useState(false)
   const [showReview, setShowReview] = useState(false)
@@ -654,9 +660,47 @@ export default function App({ initialPages, userId, userEmail, initialPageId }: 
         pages={pages}
         onNavigate={onNavigate}
         onCreateFromTodo={entry => createFromTodo(live, entry)}
+        onConfigure={() => setPortalConfigId(live.id)}
       />
     )
   }
+  async function addPortal(parentId: string | null) {
+    const created = await createPortalPage({ userId, parentId, position: pages.length })
+    if (!created) { toast('Impossible de créer le portail — vérifiez votre connexion.', 'error'); return }
+    markHydrated(created.id)
+    setPages(prev => prev.some(p => p.id === created.id) ? prev : [...prev, created])
+    selectPage(created); setJustCreatedId(created.id)
+    if (parentId) setOpenMap(o => ({ ...o, [parentId]: true }))
+    setPortalConfigId(created.id)
+  }
+
+  async function saveConfigOfPortal(id: string, config: NormalizedPortalConfig): Promise<boolean> {
+    const { portal_config, error } = await savePortalConfig(id, config)
+    if (error) { toast('Configuration non enregistrée — vérifiez votre connexion.', 'error'); return false }
+    setPages(prev => prev.map(p => p.id === id ? { ...p, portal_config } : p))
+    syncSelectedPage(id, { portal_config })
+    return true
+  }
+
+  // Page normale ⇄ portail. Le contenu reste l'introduction ; en revenant à
+  // une page, la configuration est gardée pour une reconversion.
+  async function togglePortal(id: string) {
+    const page = pages.find(p => p.id === id)
+    if (!page) return
+    if (page.type === 'portal') {
+      const { error } = await convertPortalToPage(id)
+      if (error) { toast('Conversion impossible — vérifiez votre connexion.', 'error'); return }
+      setPages(prev => prev.map(p => p.id === id ? { ...p, type: 'page' as const } : p))
+      syncSelectedPage(id, { type: 'page' })
+      return
+    }
+    const { portal_config, error } = await convertPageToPortal(page)
+    if (error) { toast('Conversion impossible — vérifiez votre connexion.', 'error'); return }
+    setPages(prev => prev.map(p => p.id === id ? { ...p, type: 'portal' as const, portal_config } : p))
+    syncSelectedPage(id, { type: 'portal', portal_config })
+    setPortalConfigId(id)
+  }
+
   function portalWithoutIntro(page: Page) {
     if (page.type !== 'portal') return false
     const live = pages.find(p => p.id === page.id) || page
@@ -1621,6 +1665,8 @@ export default function App({ initialPages, userId, userEmail, initialPageId }: 
                     setPages(prev => prev.map(p => p.id === selected.id ? { ...p, summary: summary ?? undefined } : p))
                   }}
                   onTagClick={tag => { setTagsInitialTag(tag); setShowTags(true); setShowJournal(false); setShowRecent(false); setShowReview(false); setSelected(null) }}
+                  onConfigurePortal={() => setPortalConfigId(selected.id)}
+                  onTogglePortal={() => togglePortal(selected.id)}
                 />
                 <div>
                   {selected.type !== 'journal' && (
@@ -1716,6 +1762,8 @@ export default function App({ initialPages, userId, userEmail, initialPageId }: 
                       syncSelectedPage(selectedRight.id, { summary: summary ?? undefined })
                       setPages(prev => prev.map(p => p.id === selectedRight.id ? { ...p, summary: summary ?? undefined } : p))
                     }}
+                    onConfigurePortal={() => setPortalConfigId(selectedRight.id)}
+                    onTogglePortal={() => togglePortal(selectedRight.id)}
                   />
                   {selectedRight.type !== 'journal' && (
                     <SubpagesList
@@ -1771,9 +1819,23 @@ export default function App({ initialPages, userId, userEmail, initialPageId }: 
       {showTemplateModal && (
         <TemplateModal
           onSelect={t => { addPage(null, t); setShowTemplateModal(false) }}
+          onNewPortal={() => { setShowTemplateModal(false); void addPortal(null) }}
           onClose={() => setShowTemplateModal(false)}
         />
       )}
+
+      {portalConfigId && (() => {
+        const portal = pages.find(p => p.id === portalConfigId)
+        return portal ? (
+          <PortalConfigModal
+            key={portal.id}
+            portal={portal}
+            pages={pages}
+            onSave={config => saveConfigOfPortal(portal.id, config)}
+            onClose={() => setPortalConfigId(null)}
+          />
+        ) : null
+      })()}
 
       {showQuickCapture && (
         <QuickCapture
