@@ -35,9 +35,11 @@ export const TEMPLATES: Template[] = [
   },
 ]
 
-export default function TemplateModal({ onSelect, onClose }: {
+export default function TemplateModal({ onSelect, onClose, onNewPortal }: {
   onSelect: (t: Template) => void
   onClose: () => void
+  // Crée un portail automatique (lib/portal.ts) au lieu d'une page.
+  onNewPortal?: () => void
 }) {
   if (typeof document === 'undefined') return null
   return createPortal(
@@ -63,6 +65,18 @@ export default function TemplateModal({ onSelect, onClose }: {
               <p className="text-xs" style={{ color: 'var(--text-muted)' }}>Commence from scratch</p>
             </div>
           </button>
+          {onNewPortal && (
+            <button
+              onClick={onNewPortal}
+              className="u-hover-bg flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-left"
+              style={{ color: 'var(--text-secondary)' }}>
+              <i className="ti ti-layout-grid" style={{ fontSize: 18, color: 'var(--text-faint)' }} />
+              <div>
+                <p className="font-medium" style={{ color: 'var(--text-primary)' }}>Nouveau portail</p>
+                <p className="text-xs" style={{ color: 'var(--text-muted)' }}>Liste toute seule les pages de certains tags</p>
+              </div>
+            </button>
+          )}
           {TEMPLATES.map(t => (
             <button key={t.title}
               onClick={() => onSelect(t)}
