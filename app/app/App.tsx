@@ -18,6 +18,7 @@ const closestVertical: CollisionDetection = ({ collisionRect, droppableRects, dr
 }
 import { Page } from './types'
 import { PAGE_META_COLUMNS } from '@/lib/pageColumns'
+import { planTagRename } from '@/lib/tagOps'
 import { getAncestorIds, getDescendantIds, slugify, extractStoragePaths, canonicalTags, mergeTagVariants } from './utils'
 import { useIsMobile, useToggleFavorite, usePageSaver, useRealtimePages } from './hooks'
 import { PagePickerModal } from './components/PagePickerModal'
@@ -52,6 +53,7 @@ const TemplateModal = dynamic(() => import('./components/TemplateModal'), { ssr:
 const RecentView = dynamic(() => import('./components/RecentView'), { ssr: false })
 const ReviewMode = dynamic(() => import('./components/ReviewMode'), { ssr: false })
 const PortalConfigModal = dynamic(() => import('./components/portal/PortalConfigModal'), { ssr: false })
+const TagsManager = dynamic(() => import('./components/TagsManager'), { ssr: false })
 
 export type { Page }
 const lastPageKey = (userId: string) => `idee_last_page_${userId}`
@@ -91,6 +93,7 @@ export default function App({ initialPages, userId, userEmail, initialPageId }: 
   const [showTemplateModal, setShowTemplateModal] = useState(false)
   // Portail dont la modale de configuration est ouverte (id), sinon null.
   const [portalConfigId, setPortalConfigId] = useState<string | null>(null)
+  const [showTagsManager, setShowTagsManager] = useState(false)
   const [showQuickCapture, setShowQuickCapture] = useState(false)
   const [showRecent, setShowRecent] = useState(false)
   const [showReview, setShowReview] = useState(false)
@@ -764,6 +767,29 @@ export default function App({ initialPages, userId, userEmail, initialPageId }: 
     setPages(prev => prev.map(p => p.id === id ? { ...p, tags } : p))
     syncSelectedPage(id, { tags })
     await persist(createClient().from('pages').update({ tags }).eq('id', id))
+  }
+
+  // Réglages › Tags : renomme (ou fusionne) un tag sur toutes les pages et
+  // dans les configurations de portail, en une seule action.
+  async function renameTagEverywhere(from: string, to: string): Promise<boolean> {
+    const patches = planTagRename(pages, from, to)
+    if (patches.length === 0) return true
+    const byId = new Map(patches.map(p => [p.id, p]))
+    setPages(prev => prev.map(p => {
+      const patch = byId.get(p.id)
+      return patch ? { ...p, ...patch } : p
+    }))
+    patches.forEach(({ id, ...patch }) => syncSelectedPage(id, patch))
+    const client = createClient()
+    let failed = 0
+    for (let i = 0; i < patches.length; i += 10) {
+      const results = await Promise.all(patches.slice(i, i + 10).map(({ id, ...patch }) =>
+        client.from('pages').update(patch).eq('id', id)))
+      failed += results.filter(r => r.error).length
+    }
+    if (failed) { toast(`${failed} page(s) non mises à jour — vérifiez votre connexion.`, 'error'); return false }
+    toast(`#${from} → #${to} : ${patches.length} page${patches.length > 1 ? 's' : ''} mise${patches.length > 1 ? 's' : ''} à jour`)
+    return true
   }
 
   async function updateCreatedAt(id: string, iso: string) {
@@ -1458,7 +1484,11 @@ export default function App({ initialPages, userId, userEmail, initialPageId }: 
           pages={pages} userId={userId} userEmail={userEmail}
           onShowTrash={() => { setShowSettings(false); setShowTrash(true) }}
           onShowReview={() => { setShowSettings(false); setShowReview(true) }}
-          onShowRecent={() => { setShowSettings(false); setShowRecent(true) }} />
+          onShowRecent={() => { setShowSettings(false); setShowRecent(true) }}
+          onShowTags={() => { setShowSettings(false); setShowTagsManager(true) }} />
+      )}
+      {showTagsManager && (
+        <TagsManager pages={pages} onRename={renameTagEverywhere} onClose={() => setShowTagsManager(false)} />
       )}
       {showHistory && <HistoryModal pages={pages} onClose={() => setShowHistory(false)} onNavigate={p => { selectPage(p); setShowHistory(false); setShowJournal(p.type === 'journal') }} />}
       {/* ── Desktop : vue journal ── */}
