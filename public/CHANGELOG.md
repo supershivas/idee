@@ -1,5 +1,8 @@
 # Historique des versions
 
+## 1.41.2 — 2026-12-22
+- Corrige le saut du défilement sur téléphone quand l'en-tête compact apparaît ou disparaît
+
 ## 1.41.1 — 2026-12-21
 - Supprime le grand vide entre l'introduction d'un portail et ses sections
 
