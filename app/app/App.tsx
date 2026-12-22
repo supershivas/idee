@@ -154,11 +154,10 @@ export default function App({ initialPages, userId, userEmail, initialPageId }: 
     else setSelected(null)
   }, noteBodyRef, mainScrollRef)
   const [scrolledPast, setScrolledPast] = useState(false)
-  // Le drawer monte en plein écran dès qu'on commence à lire (scroll de la
-  // note), et redescend au cran bas quand on revient tout en haut — la
-  // fermeture ne reste donc possible que depuis l'état bas, comme une
-  // feuille iOS à deux positions.
-  const [drawerExpanded, setDrawerExpanded] = useState(false)
+  // Le drawer garde une seule position. Il montait en plein écran dès 8px de
+  // défilement et redescendait en haut : redimensionner la zone qui défile
+  // pendant l'inertie d'iOS faisait sauter la lecture, et le rebond en haut
+  // le faisait osciller entre les deux positions.
   // Sortie animée du drawer mobile : la note reste montée le temps que la
   // feuille redescende.
   const [drawerClosing, setDrawerClosing] = useState(false)
@@ -506,9 +505,6 @@ export default function App({ initialPages, userId, userEmail, initialPageId }: 
     setScrolledPast(container.scrollTop > 80)
     function onScroll() {
       setScrolledPast(container.scrollTop > 80)
-      // Hystérésis : on monte dès 8px de scroll, on ne redescend qu'une fois
-      // revenu tout en haut (un rebond négatif compte comme « en haut »).
-      setDrawerExpanded(prev => container.scrollTop > 8 ? true : container.scrollTop <= 0 ? false : prev)
     }
     container.addEventListener('scroll', onScroll, { passive: true })
     return () => container.removeEventListener('scroll', onScroll)
@@ -517,7 +513,6 @@ export default function App({ initialPages, userId, userEmail, initialPageId }: 
   // Reset scroll & sticky on page change
   useEffect(() => {
     setScrolledPast(false)
-    setDrawerExpanded(false)
     if (mainScrollRef.current) mainScrollRef.current.scrollTop = 0
   }, [selected?.id])
 
@@ -1545,14 +1540,12 @@ export default function App({ initialPages, userId, userEmail, initialPageId }: 
           bottom: 0,
           // Cran bas : laisse une bande de la liste visible derrière (sans
           // elle, le drawer est indiscernable d'une vue plein écran et il ne
-          // reste presque rien à taper pour fermer). Dès qu'on scrolle, la
-          // note monte tout en haut de l'écran et les coins s'arrondissent
-          // moins, pour lire sans perdre ces 44px.
-          top: drawerExpanded ? 0 : 'calc(env(safe-area-inset-top, 0px) + 44px)',
+          // reste presque rien à taper pour fermer).
+          top: 'calc(env(safe-area-inset-top, 0px) + 44px)',
           zIndex: 41,
           background: 'var(--card-bg)',
-          borderTopLeftRadius: drawerExpanded ? 0 : 16,
-          borderTopRightRadius: drawerExpanded ? 0 : 16,
+          borderTopLeftRadius: 16,
+          borderTopRightRadius: 16,
           boxShadow: '0 -10px 32px rgba(0,0,0,0.28)',
           // C'est tout le conteneur qui suit le doigt : le transform du geste
           // vivait sur le panneau intérieur, hérité de la vue plein écran où
@@ -1582,7 +1575,7 @@ export default function App({ initialPages, userId, userEmail, initialPageId }: 
             (hors de noteBodyRef, donc le geste y est armé sans condition). */}
         {noteDrawer && (
           <div className="flex items-center justify-center flex-shrink-0"
-            style={{ height: 20, paddingTop: drawerExpanded ? 'env(safe-area-inset-top, 0px)' : 0 }}>
+            style={{ height: 20 }}>
             <div className="note-drawer-grabber" />
           </div>
         )}
