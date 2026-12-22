@@ -1606,7 +1606,13 @@ export default function App({ initialPages, userId, userEmail, initialPageId }: 
               {scrolledPast && (
                 <>
                   <style>{`@keyframes _shi{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}`}</style>
-                  <div className="sticky top-0 z-20 flex items-center gap-1 px-2"
+                  {/* Enveloppe collante de hauteur nulle : l'en-tête recouvre le
+                      contenu au lieu de s'y insérer. Inséré dans le flux, il
+                      poussait tout de 44px, et Safari iOS (sans ancrage du
+                      défilement) faisait sauter la lecture à chaque passage
+                      des 80px. */}
+                  <div className="sticky top-0 z-20" style={{ height: 0 }}>
+                  <div className="flex items-center gap-1 px-2"
                     style={{ height: isMobile && !noteDrawer ? 'calc(44px + env(safe-area-inset-top, 0px))' : '44px', paddingTop: isMobile && !noteDrawer ? 'env(safe-area-inset-top, 0px)' : undefined, background: 'var(--card-bg)', borderBottom: '1px solid var(--border)', animation: '_shi 180ms ease both' }}>
                     {selected.type === 'journal' ? (
                       <>
@@ -1652,6 +1658,7 @@ export default function App({ initialPages, userId, userEmail, initialPageId }: 
                         </>
                       )
                     })()}
+                  </div>
                   </div>
                 </>
               )}
