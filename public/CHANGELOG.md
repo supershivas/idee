@@ -1,5 +1,8 @@
 # Historique des versions
 
+## 1.41.3 — 2026-12-22
+- Supprime le saut du défilement sur téléphone : la note ouverte ne change plus de taille quand on la fait défiler
+
 ## 1.41.2 — 2026-12-22
 - Corrige le saut du défilement sur téléphone quand l'en-tête compact apparaît ou disparaît
 
