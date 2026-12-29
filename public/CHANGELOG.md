@@ -1,5 +1,8 @@
 # Historique des versions
 
+## 1.43.0 — 2026-12-29
+- Permet de réorganiser les favoris sur téléphone : « Réorganiser », puis glisser par la poignée
+
 ## 1.42.0 — 2026-12-29
 - Ouvre l'app presque immédiatement : le dernier accueil s'affiche tout de suite, puis se met à jour en arrière-plan
 

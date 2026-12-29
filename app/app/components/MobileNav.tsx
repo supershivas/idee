@@ -4,6 +4,7 @@ import { Page, SaveState } from '../types'
 import { SaveIndicator } from './SaveIndicator'
 import { tiptapToText, getSnippet, matchesQuery, Highlighted } from '../search'
 import { TagBadge } from './TagsView'
+import { MobileFavoritesReorder } from './MobileFavoritesReorder'
 
 const MOBILE_JOURNAL_PAGE = 30
 
@@ -616,7 +617,7 @@ function JournalRow({ entry, selectedId, onSelect, onToggleFavorite, selectMode,
   )
 }
 
-export function MobileHomeView({ pages, selectedId, onSelect, onAdd, onToggleFavorite, onShowJournal, journalTab, onTabChange, journalCount, onAddJournalEntry, onShowSettings, onGoHome, onSelectTag, onMoveTo, onDuplicate, onDeleteRequest, onRefresh, onDeleteMany }: {
+export function MobileHomeView({ pages, selectedId, onSelect, onAdd, onToggleFavorite, onShowJournal, journalTab, onTabChange, journalCount, onAddJournalEntry, onShowSettings, onGoHome, onSelectTag, onMoveTo, onDuplicate, onDeleteRequest, onRefresh, onDeleteMany, onReorderFavorites }: {
   pages: Page[]
   selectedId: string | null
   onSelect: (p: Page) => void
@@ -637,6 +638,7 @@ export function MobileHomeView({ pages, selectedId, onSelect, onAdd, onToggleFav
   onDeleteRequest: (id: string) => void
   onRefresh?: () => void | Promise<void>
   onDeleteMany?: (ids: string[]) => void
+  onReorderFavorites: (orderedIds: string[]) => void
 }) {
   const [showSearch, setShowSearch] = useState(false)
   const [tab, setTab] = useState<'pages' | 'journal'>(journalTab ? 'journal' : 'pages')
@@ -668,6 +670,7 @@ export function MobileHomeView({ pages, selectedId, onSelect, onAdd, onToggleFav
   const [selectMode, setSelectMode] = useState(false)
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
   function enterSelectMode(id: string) {
+    setReorderFavorites(false)
     setSelectMode(true)
     setSelectedIds(new Set([id]))
   }
@@ -683,9 +686,10 @@ export function MobileHomeView({ pages, selectedId, onSelect, onAdd, onToggleFav
     setSelectMode(false)
     setSelectedIds(new Set())
   }
+  const [reorderFavorites, setReorderFavorites] = useState(false)
   // Changer d'onglet (Pages/Journal) quitte la sélection en cours, pour ne
   // pas mélanger des ids des deux listes.
-  useEffect(() => { exitSelectMode() }, [tab])
+  useEffect(() => { exitSelectMode(); setReorderFavorites(false) }, [tab])
 
   // Tirer pour actualiser (contenu de la liste) : n'est armé que si le
   // geste démarre scrollTop === 0.
@@ -768,6 +772,9 @@ export function MobileHomeView({ pages, selectedId, onSelect, onAdd, onToggleFav
   const nonJournalPages = pages.filter(function(p) { return p.type !== 'journal' && !p.deleted_at })
   const journalEntries = pages.filter(function(p) { return p.type === 'journal' && !p.deleted_at })
   const favorites = nonJournalPages.filter(function(p) { return p.favorite }).sort(function(a, b) { return (a.favorite_position ?? 999) - (b.favorite_position ?? 999) })
+
+  const canReorder = favorites.length > 1 && !selectMode
+  const reordering = reorderFavorites && canReorder
 
   const recentPages = [...nonJournalPages]
     .sort(function(a, b) { return new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime() })
@@ -868,8 +875,19 @@ export function MobileHomeView({ pages, selectedId, onSelect, onAdd, onToggleFav
           <>
             {favorites.length > 0 && (
               <>
-                <p className="px-2 pt-1 pb-0.5 text-[10px] font-semibold uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Favoris</p>
-                {favorites.map(function(page) {
+                <div className="flex items-center justify-between">
+                  <p className="px-2 pt-1 pb-0.5 text-[10px] font-semibold uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Favoris</p>
+                  {canReorder && (
+                    <button onClick={() => setReorderFavorites(!reordering)}
+                      className="relative z-10 h-11 -my-3 px-3 text-xs font-medium"
+                      style={{ color: reordering ? 'var(--accent)' : 'var(--text-muted)' }}>
+                      {reordering ? 'Terminé' : 'Réorganiser'}
+                    </button>
+                  )}
+                </div>
+                {reordering ? (
+                  <MobileFavoritesReorder favorites={favorites} onReorder={onReorderFavorites} />
+                ) : favorites.map(function(page) {
                   return (
                     <SwipeableRow key={page.id} onSwipeLeft={() => onDeleteRequest(page.id)} onSwipeRight={() => onToggleFavorite(page.id)}
                       onLongPress={onDeleteMany ? () => enterSelectMode(page.id) : undefined} selectMode={selectMode}>

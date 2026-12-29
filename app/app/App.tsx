@@ -21,7 +21,7 @@ import { PAGE_META_COLUMNS } from '@/lib/pageColumns'
 import { clearRuntimeCache } from '@/lib/runtimeCache'
 import { planTagRename } from '@/lib/tagOps'
 import { getAncestorIds, getDescendantIds, slugify, extractStoragePaths, canonicalTags, mergeTagVariants } from './utils'
-import { useIsMobile, useToggleFavorite, usePageSaver, useRealtimePages } from './hooks'
+import { useIsMobile, useToggleFavorite, useReorderFavorites, usePageSaver, useRealtimePages } from './hooks'
 import { PagePickerModal } from './components/PagePickerModal'
 import { MoveToModal } from './components/MoveToModal'
 import { SidebarContextMenu } from './components/SidebarContextMenu'
@@ -174,6 +174,7 @@ export default function App({ initialPages, userId, userEmail, initialPageId }: 
   }, [])
 
   const toggleFavorite = useToggleFavorite(pages, setPages)
+  const reorderFavorites = useReorderFavorites(setPages)
   const { saveState, queueSave } = usePageSaver(userId, pages)
 
   // ── Hydratation du contenu ──────────────────────────────────────────────
@@ -1324,12 +1325,7 @@ export default function App({ initialPages, userId, userEmail, initialPageId }: 
             selectedId={selected?.id || null}
             onSelect={selectPage}
             onToggleFavorite={toggleFavorite}
-            onReorderFavorites={async (orderedIds) => {
-              const updates = orderedIds.map((id, i) => ({ id, favorite_position: i }))
-              setPages(prev => prev.map(p => { const u = updates.find(u => u.id === p.id); return u ? { ...p, favorite_position: u.favorite_position } : p }))
-              const results = await Promise.all(updates.map(u => createClient().from('pages').update({ favorite_position: u.favorite_position }).eq('id', u.id)))
-              if (results.some(r => r.error)) toast('Erreur lors du réordonnancement des favoris.', 'error')
-            }}
+            onReorderFavorites={reorderFavorites}
             onContextMenu={(e, id) => setContextMenu({ x: e.clientX, y: e.clientY, pageId: id })}
           />
           {/* Pages récentes */}
@@ -1516,6 +1512,7 @@ export default function App({ initialPages, userId, userEmail, initialPageId }: 
             onDeleteRequest={id => setConfirmDeleteId(id)}
             onRefresh={refreshPages}
             onDeleteMany={deletePages}
+            onReorderFavorites={reorderFavorites}
           />
         </div>
       )}
