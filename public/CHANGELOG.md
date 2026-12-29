@@ -1,5 +1,8 @@
 # Historique des versions
 
+## 1.41.5 — 2026-12-29
+- Ouvre toujours l'app sur l'accueil, et non plus sur la dernière note ouverte
+
 ## 1.41.4 — 2026-12-29
 - Accélère l'ouverture : le serveur de l'app est maintenant à Dublin, à côté de la base de données, au lieu de Washington
 

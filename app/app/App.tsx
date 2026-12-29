@@ -56,7 +56,6 @@ const PortalConfigModal = dynamic(() => import('./components/portal/PortalConfig
 const TagsManager = dynamic(() => import('./components/TagsManager'), { ssr: false })
 
 export type { Page }
-const lastPageKey = (userId: string) => `idee_last_page_${userId}`
 
 // Placeholder affiché le temps que le corps d'une note se charge (fenêtre
 // très courte : hydratation de fond ou fetch à la demande).
@@ -232,8 +231,7 @@ export default function App({ initialPages, userId, userEmail, initialPageId }: 
   }, [])
 
   // Charge à la demande le contenu d'une page pas encore hydratée (cas d'une
-  // sélection avant la fin de l'hydratation de fond, p. ex. dernière page
-  // restaurée depuis localStorage).
+  // sélection avant la fin de l'hydratation de fond).
   const ensureContent = useCallback(async (pageId: string) => {
     if (hydratedRef.current.has(pageId)) return
     const { data, error } = await createClient().from('pages').select('content').eq('id', pageId).single()
@@ -430,15 +428,12 @@ export default function App({ initialPages, userId, userEmail, initialPageId }: 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pages])
 
+  // L'app s'ouvre sur l'accueil. Une note refermée ne doit donc pas rester dans
+  // l'adresse : un rechargement (mise à jour, iOS) la rouvrirait.
   useEffect(() => {
-    if (initialPageId) return
-    try {
-      const lastId = localStorage.getItem(lastPageKey(userId))
-      const page = initialPages.find(p => p.id === lastId && !p.deleted_at)
-      if (page) { setSelected(page); void ensureContent(page.id) }
-    } catch {}
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+    if (selected || !window.location.pathname.startsWith('/app/p/')) return
+    try { window.history.replaceState({}, '', '/app') } catch {}
+  }, [selected])
 
   useEffect(() => {
     document.title = selected ? `Idée · ${selected.title || 'Sans titre'}` : 'Idée'
@@ -469,7 +464,6 @@ export default function App({ initialPages, userId, userEmail, initialPageId }: 
       void ensureContent(page.id)
       const slug = `${slugify(page.title || 'sans-titre')}--${page.id}`
       try { window.history.replaceState({}, '', `/app/p/${slug}`) } catch {}
-      try { localStorage.setItem(lastPageKey(userId), page.id) } catch {}
     } else {
       try { window.history.replaceState({}, '', '/app') } catch {}
     }
@@ -487,7 +481,7 @@ export default function App({ initialPages, userId, userEmail, initialPageId }: 
       toOpen.forEach(id => { next[id] = true })
       return next
     })
-  }, [pages, userId, ensureContent])
+  }, [pages, ensureContent])
 
   useEffect(() => {
     if (!selected) return

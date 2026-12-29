@@ -1,7 +1,7 @@
 {
-  "version": "1.41.4",
+  "version": "1.41.5",
   "date": "2026-12-29",
   "changes": [
-    "Accélère l'ouverture : le serveur de l'app est maintenant à Dublin, à côté de la base de données, au lieu de Washington"
+    "Ouvre toujours l'app sur l'accueil, et non plus sur la dernière note ouverte"
   ]
 }
