@@ -18,6 +18,7 @@ const closestVertical: CollisionDetection = ({ collisionRect, droppableRects, dr
 }
 import { Page } from './types'
 import { PAGE_META_COLUMNS } from '@/lib/pageColumns'
+import { clearRuntimeCache } from '@/lib/runtimeCache'
 import { planTagRename } from '@/lib/tagOps'
 import { getAncestorIds, getDescendantIds, slugify, extractStoragePaths, canonicalTags, mergeTagVariants } from './utils'
 import { useIsMobile, useToggleFavorite, usePageSaver, useRealtimePages } from './hooks'
@@ -203,6 +204,72 @@ export default function App({ initialPages, userId, userEmail, initialPageId }: 
     localContentsRef.current.set(pageId, list)
   }, [])
 
+  // ── Resynchronisation au montage ────────────────────────────────────────
+  // Le service worker affiche d'abord le dernier accueil reçu (public/sw.js) :
+  // `initialPages` peut donc dater de l'ouverture précédente. On relit les
+  // métadonnées une fois, en gardant tout champ déjà modifié ici entre-temps.
+  // Tant que ce n'est pas fait (`synced`), aucune écriture automatique ne doit
+  // partir de ces données.
+  const [synced, setSynced] = useState(false)
+  const syncRef = useRef<Promise<void> | null>(null)
+  const syncFromServer = useCallback(async () => {
+    if (!navigator.onLine) return
+    const client = createClient()
+    const { data: { session }, error: authError } = await client.auth.getSession()
+    if (authError) return
+    if (!session || session.user.id !== userId) {
+      // Accueil d'une session terminée ou d'un autre compte.
+      await clearRuntimeCache()
+      window.location.replace(session ? '/app' : '/login')
+      return
+    }
+    const { data, error } = await client.from('pages').select(PAGE_META_COLUMNS).order('position', { ascending: true })
+    if (error || !data) return
+    const rows = new Map((data as unknown as Page[]).map(r => [r.id, r]))
+    const initial = new Map(initialPages.map(p => [p.id, p]))
+    const merge = (p: Page): Page => {
+      const row = rows.get(p.id) as any, before = initial.get(p.id) as any
+      if (!row || !before) return p
+      const next: any = { ...p }
+      for (const k of Object.keys(row)) if ((p as any)[k] === before[k]) next[k] = row[k]
+      return next
+    }
+    // Absente du serveur : supprimée ailleurs, sauf si elle vient d'être créée ici.
+    const gone = (id: string) => initial.has(id) && !rows.has(id)
+    const known = new Set(pagesRef.current.map(p => p.id))
+    // Une page découverte ici n'a pas encore son texte.
+    hydratedRef.current = new Set([...hydratedRef.current].filter(id => known.has(id) || !rows.has(id)))
+    setHydratedIds(hydratedRef.current)
+    setPages(prev => {
+      const have = new Set(prev.map(p => p.id))
+      return [
+        ...prev.filter(p => !gone(p.id)).map(merge),
+        ...[...rows.values()].filter(r => !have.has(r.id) && !initial.has(r.id)),
+      ]
+    })
+    const mergeOpen = (p: Page | null) => {
+      if (!p || gone(p.id)) return null
+      const next = merge(p)
+      return next.deleted_at ? null : next
+    }
+    setSelected(mergeOpen)
+    setSelectedRight(mergeOpen)
+    setSynced(true)
+    // Note ouverte par son adresse, servie depuis le cache et modifiée depuis.
+    const open = initialPageId ? initial.get(initialPageId) : undefined
+    const row = open && rows.get(open.id)
+    if (open && row && row.updated_at !== open.updated_at
+      && pagesRef.current.find(p => p.id === open.id)?.content === open.content) void reloadPageContent(open.id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+  useEffect(() => {
+    if (synced) return
+    const run = () => { syncRef.current = syncFromServer().catch(() => {}) }
+    run()
+    window.addEventListener('online', run)
+    return () => window.removeEventListener('online', run)
+  }, [synced, syncFromServer])
+
   // Lancée une fois l'app affichée et le fil principal au repos : sur mobile,
   // ce téléchargement (le corps de toutes les pages) concurrençait le premier
   // rendu et la page qu'on vient d'ouvrir.
@@ -210,6 +277,9 @@ export default function App({ initialPages, userId, userEmail, initialPageId }: 
     let cancelled = false
     const w = window as any
     const run = async () => {
+      // Après la resynchronisation, pour remplir aussi les pages qu'elle ajoute.
+      await syncRef.current
+      if (cancelled) return
       const { data, error } = await createClient().from('pages').select('id, content')
       if (cancelled || error || !data) return
       const byId = new Map(data.map(r => [r.id as string, (r.content ?? '') as string]))
@@ -420,13 +490,14 @@ export default function App({ initialPages, userId, userEmail, initialPageId }: 
   // Fusionne les variantes d'un même tag (« poesie » / « poésie ») sous une
   // seule orthographe, y compris celles arrivées d'un autre appareil.
   useEffect(() => {
+    if (!synced) return
     const canon = canonicalTags(pages)
     const fixes = pages
       .map(p => ({ p, tags: mergeTagVariants(p.tags || [], canon) }))
       .filter(({ p, tags }) => tags.join('\u0000') !== (p.tags || []).join('\u0000'))
     fixes.forEach(({ p, tags }) => updateTags(p.id, tags))
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pages])
+  }, [pages, synced])
 
   // L'app s'ouvre sur l'accueil. Une note refermée ne doit donc pas rester dans
   // l'adresse : un rechargement (mise à jour, iOS) la rouvrirait.

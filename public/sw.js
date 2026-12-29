@@ -9,7 +9,10 @@
 // caches (voir le handler 'activate').
 const STATIC_CACHE = 'idee-static-v1'
 const RUNTIME_CACHE = 'idee-runtime-v1'
-const CURRENT_CACHES = [STATIC_CACHE, RUNTIME_CACHE]
+// Dernier accueil reçu (`/app`). Le nom contient « runtime » : `PwaUpdater`
+// vide ces caches-là avant de recharger dans une nouvelle version.
+const SHELL_CACHE = 'idee-runtime-shell-v1'
+const CURRENT_CACHES = [STATIC_CACHE, RUNTIME_CACHE, SHELL_CACHE]
 
 self.addEventListener('install', () => {
   self.skipWaiting()
@@ -69,7 +72,7 @@ const NETWORK_TIMEOUT_MS = 2500
 // Contenu vivant (pages, données Supabase) : toujours essayer le réseau
 // d'abord pour rester à jour ; ne retomber sur le cache qu'hors-ligne ou
 // quand le réseau tarde trop.
-async function networkFirst(request, cacheName) {
+async function networkFirst(request, cacheName, timeoutMs = NETWORK_TIMEOUT_MS) {
   const cache = await caches.open(cacheName)
   const cached = await cache.match(request)
 
@@ -87,10 +90,38 @@ async function networkFirst(request, cacheName) {
 
   // Sinon on rend la main au cache si le réseau échoue ou traîne — la requête
   // continue en arrière-plan et rafraîchit le cache pour la fois suivante.
+  const fallback = network.catch(() => cached)
+  if (!timeoutMs) return fallback
   return Promise.race([
-    network.catch(() => cached),
-    new Promise(resolve => setTimeout(() => resolve(cached), NETWORK_TIMEOUT_MS)),
+    fallback,
+    new Promise(resolve => setTimeout(() => resolve(cached), timeoutMs)),
   ])
+}
+
+// Accueil (`/app`) : on affiche tout de suite le dernier reçu et on le
+// renouvelle en arrière-plan pour la fois suivante. Il ne contient que les
+// métadonnées des pages, jamais leur texte, et l'app les resynchronise dès
+// son montage (`syncFromServer` dans App.tsx).
+function serveShell(event) {
+  const { request } = event
+  const network = fetch(request)
+  event.waitUntil(network.then(response => storeShell(request, response.clone(), response)).catch(() => {}))
+  event.respondWith((async () => {
+    const cached = await (await caches.open(SHELL_CACHE)).match(request)
+    return cached || network
+  })())
+}
+
+async function storeShell(request, copy, response) {
+  const cache = await caches.open(SHELL_CACHE)
+  // Session expirée : le serveur renvoie vers /login.
+  if (response.type === 'opaqueredirect' || response.redirected) { await cache.delete(request); return }
+  if (!response.ok) return
+  // La page est envoyée en flux : une erreur côté serveur arrive avec un
+  // statut 200. On ne garde qu'un accueil complet, liste des pages comprise.
+  const html = await copy.text()
+  if (!html.includes('initialPages') || !html.includes('</html>')) return
+  await cache.put(request, new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8' } }))
 }
 
 self.addEventListener('fetch', event => {
@@ -110,7 +141,19 @@ self.addEventListener('fetch', event => {
     return
   }
 
-  if (request.mode === 'navigate' || url.origin === self.location.origin || isSupabaseRequest(url)) {
+  if (request.mode === 'navigate' && url.origin === self.location.origin && url.pathname === '/app' && !url.search) {
+    serveShell(event)
+    return
+  }
+
+  // Données : le cache ne sert que si le réseau échoue, jamais parce qu'il
+  // tarde. Une note périmée ouverte à l'édition écraserait la version à jour.
+  if (isSupabaseRequest(url)) {
+    event.respondWith(networkFirst(request, RUNTIME_CACHE, 0))
+    return
+  }
+
+  if (request.mode === 'navigate' || url.origin === self.location.origin) {
     event.respondWith(networkFirst(request, RUNTIME_CACHE))
     return
   }

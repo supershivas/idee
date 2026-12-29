@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useRef } from 'react'
+import { clearRuntimeCache } from '@/lib/runtimeCache'
 
 const CHECK_MIN_INTERVAL_MS = 30_000
 const CHECK_EVERY_MS = 5 * 60_000
@@ -12,19 +13,6 @@ function isBusy() {
   const el = document.activeElement as HTMLElement | null
   if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return true
   return !!document.querySelector('dialog[open], [role="dialog"], [aria-modal="true"]')
-}
-
-// Le cache d'exécution du service worker contient le HTML des visites
-// précédentes. Après un déploiement, ce HTML référence les chunks d'un build
-// révolu : le servir ramènerait l'app dans la version qu'on cherche justement
-// à quitter. Les assets hashés (`/_next/static/`), eux, restent valides et
-// gardent leur cache.
-async function clearRuntimeCache() {
-  try {
-    if (!('caches' in window)) return
-    const keys = await caches.keys()
-    await Promise.all(keys.filter(k => k.includes('runtime')).map(k => caches.delete(k)))
-  } catch {}
 }
 
 // Un chunk chargé à la demande peut manquer à l'appel : réseau qui lâche au

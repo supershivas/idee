@@ -1,5 +1,8 @@
 # Historique des versions
 
+## 1.42.0 — 2026-12-29
+- Ouvre l'app presque immédiatement : le dernier accueil s'affiche tout de suite, puis se met à jour en arrière-plan
+
 ## 1.41.5 — 2026-12-29
 - Ouvre toujours l'app sur l'accueil, et non plus sur la dernière note ouverte
 

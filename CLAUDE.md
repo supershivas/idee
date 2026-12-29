@@ -100,6 +100,10 @@ changement de taille, le calque rouge laisse deux images le bas à découvert :
 l'app reste donc en `visibility: hidden` jusqu'à l'iris (`globals.css`). Les images de
 démarrage ne sont lues qu'à l'ajout à l'écran d'accueil : après les avoir
 changées, supprimer l'icône et la rajouter.
+L'accueil s'affiche depuis le dernier `/app` reçu (`SHELL_CACHE` dans
+`public/sw.js`), puis `syncFromServer` (`App.tsx`) relit les métadonnées :
+`initialPages` peut donc être périmé. Aucune écriture automatique ne doit partir
+avant `synced`, et le texte des notes ne vient du cache que si le réseau échoue.
 Aucune feuille de style externe dans le `<head>` : elle retarderait le premier
 affichage (polices servies depuis `public/fonts/`, `app/fonts.css`).
 

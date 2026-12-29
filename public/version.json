@@ -1,7 +1,7 @@
 {
-  "version": "1.41.5",
+  "version": "1.42.0",
   "date": "2026-12-29",
   "changes": [
-    "Ouvre toujours l'app sur l'accueil, et non plus sur la dernière note ouverte"
+    "Ouvre l'app presque immédiatement : le dernier accueil s'affiche tout de suite, puis se met à jour en arrière-plan"
   ]
 }

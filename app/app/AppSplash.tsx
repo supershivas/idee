@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useState } from 'react'
+import { clearRuntimeCache } from '@/lib/runtimeCache'
 
 // Ouverture de l'app sur mobile : ondes pendant l'attente, iris à l'arrivée.
 //
@@ -77,7 +78,7 @@ export default function AppSplash() {
       {phase === 'loading' && (slow ? (
         <div className="app-splash-slow">
           <p>Le chargement prend plus de temps que prévu. Vérifie ta connexion.</p>
-          <button type="button" onClick={() => window.location.reload()}>Recharger</button>
+          <button type="button" onClick={async () => { await clearRuntimeCache(); window.location.reload() }}>Recharger</button>
         </div>
       ) : (
         <span className="app-splash-bar" aria-hidden />
