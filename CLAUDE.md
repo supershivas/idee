@@ -103,6 +103,13 @@ changées, supprimer l'icône et la rajouter.
 Aucune feuille de style externe dans le `<head>` : elle retarderait le premier
 affichage (polices servies depuis `public/fonts/`, `app/fonts.css`).
 
+## Hébergement
+
+Les fonctions Vercel tournent à Dublin (`vercel.json`, `dub1`), la région de
+la base Supabase (`eu-west-1`). Ne pas retirer ce réglage : par défaut, Vercel
+les place à Washington et chaque ouverture traverse l'Atlantique plusieurs
+fois (3 à 4 s). Si la base change de région, changer les deux.
+
 ## Icônes
 
 Règle du design system : icônes Tabler au trait uniquement. La police n'est

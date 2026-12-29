@@ -1,5 +1,8 @@
 # Historique des versions
 
+## 1.41.4 — 2026-12-29
+- Accélère l'ouverture : le serveur de l'app est maintenant à Dublin, à côté de la base de données, au lieu de Washington
+
 ## 1.41.3 — 2026-12-22
 - Supprime le saut du défilement sur téléphone : la note ouverte ne change plus de taille quand on la fait défiler
 
