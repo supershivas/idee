@@ -63,6 +63,8 @@ import { toast } from './components/Toast'
 import { LinkPicker, LinkChoice } from './LinkPicker'
 import { createLinkOnSelection } from './LinkOnSelection'
 import { createClient } from '@/lib/supabase/client'
+import { FrenchSpacing } from './FrenchSpacing'
+import { protectFrenchSpaces } from '@/lib/typography'
 
 function ToolBtn({ onClick, active, label, title }: { onClick: () => void, active?: boolean, label: ReactNode, title: string }) {
   return (
@@ -407,6 +409,7 @@ export default function Editor({ page, pages, onUpdate, onAddSubpage, onNavigate
     extensions: [
       StarterKit.configure({ dropcursor: { color: 'var(--accent)', width: 2 } }),
       TypographyShortcuts,
+      FrenchSpacing,
       Underline,
       TaskList,
       TaskItem.configure({ nested: true }),
@@ -494,7 +497,7 @@ Image.extend({
       PillMark,
       ...(!isMobile ? [DragHandleExtension, TableControlsExtension] : []),
     ],
-    content: page.content || '',
+    content: protectFrenchSpaces(page.content || ''),
     onCreate: ({ editor: ed }) => { updateStats(ed) },
     onUpdate: ({ editor: ed }) => { onUpdate(ed.getHTML()); updateStats(ed) },
     onFocus: () => onEditorFocus(),
@@ -535,8 +538,9 @@ Image.extend({
   }, [editor])
 
   useEffect(() => {
-    if (editor && editor.getHTML() !== (page.content || '')) {
-      editor.commands.setContent(page.content || '', false)
+    const content = protectFrenchSpaces(page.content || '')
+    if (editor && editor.getHTML() !== content) {
+      editor.commands.setContent(content, false)
     }
   }, [page.id])
 

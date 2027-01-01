@@ -1,5 +1,8 @@
 # Historique des versions
 
+## 1.43.1 — 2027-01-02
+- Empêche les signes » : ; ! ? de se retrouver seuls en début de ligne : l'espace qui les précède devient insécable (ainsi que celle qui suit «), à la frappe, au collage et dans les notes existantes
+
 ## 1.43.0 — 2026-12-29
 - Permet de réorganiser les favoris sur téléphone : « Réorganiser », puis glisser par la poignée
 

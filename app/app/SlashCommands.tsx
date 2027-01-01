@@ -22,7 +22,7 @@ const PagePicker = forwardRef((props: {
 
   useEffect(() => { inputRef.current?.focus() }, [])
 
-  const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+  const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\u00a0/g, ' ').toLowerCase()
   const filtered = props.pages.filter(p =>
     norm(p.title || 'Sans titre').includes(norm(query))
   )

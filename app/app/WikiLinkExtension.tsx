@@ -15,7 +15,7 @@ const WikiSuggestionList = forwardRef(function WikiSuggestionList(
 ) {
   const [idx, setIdx] = useState(0)
   const filtered = props.pages
-    .filter(p => (p.title || '').toLowerCase().includes(props.query.toLowerCase()))
+    .filter(p => (p.title || '').toLowerCase().includes(props.query.replace(/\u00a0/g, ' ').toLowerCase()))
     .slice(0, 8)
 
   useEffect(() => setIdx(0), [props.query])
@@ -78,7 +78,7 @@ export function createWikiLinkExtension(pagesRef: MutableRefObject<Page[]>, onNa
           },
           items: ({ query }) => {
             return pagesRef.current
-              .filter(p => !p.deleted_at && (p.title || '').toLowerCase().includes(query.toLowerCase()))
+              .filter(p => !p.deleted_at && (p.title || '').toLowerCase().includes(query.replace(/\u00a0/g, ' ').toLowerCase()))
               .slice(0, 8)
           },
           render: () => {

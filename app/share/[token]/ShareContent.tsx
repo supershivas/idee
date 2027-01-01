@@ -1,4 +1,5 @@
 'use client'
+import { indexOfText } from '@/lib/typography'
 import { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react'
 import { createClient } from '@/lib/supabase/client'
 
@@ -117,7 +118,7 @@ function highlightText(text: string, contentEl: HTMLElement | null, autoRemove =
   const walker = document.createTreeWalker(contentEl, NodeFilter.SHOW_TEXT)
   let node: Text | null
   while ((node = walker.nextNode() as Text | null)) {
-    const idx = (node.textContent || '').indexOf(text)
+    const idx = indexOfText(node.textContent || '', text)
     if (idx >= 0 && node.textContent) {
       try {
         const range = document.createRange()
@@ -512,7 +513,7 @@ export default function ShareContent({ pageId, pageIcon, pageTitle, safeContent,
         const walker = document.createTreeWalker(contentEl, NodeFilter.SHOW_TEXT)
         let node: Text | null
         while ((node = walker.nextNode() as Text | null)) {
-          const idx = (node.textContent || '').indexOf(c.selected_text)
+          const idx = indexOfText(node.textContent || '', c.selected_text)
           if (idx >= 0 && node.textContent) {
             try {
               const range = document.createRange()
@@ -689,7 +690,7 @@ export default function ShareContent({ pageId, pageIcon, pageTitle, safeContent,
     const walker = document.createTreeWalker(contentRef.current, NodeFilter.SHOW_TEXT)
     let node: Text | null
     while ((node = walker.nextNode() as Text | null)) {
-      const idx = (node.textContent || '').indexOf(comment.selected_text)
+      const idx = indexOfText(node.textContent || '', comment.selected_text)
       if (idx >= 0 && node.textContent) {
         try {
           const range = document.createRange()

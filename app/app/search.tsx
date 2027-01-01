@@ -7,7 +7,7 @@ export function tiptapToText(content: string): string {
   if (!content) return ''
   var doc: any = null
   try { doc = JSON.parse(content) } catch (_e) {
-    return content.replace(/<[^>]+>/g, ' ')
+    return content.replace(/<[^>]+>/g, ' ').replace(/&nbsp;|\u00a0/g, ' ')
   }
   var parts: string[] = []
   var stack: any[] = [doc]

@@ -2,7 +2,7 @@ import { Page } from './types'
 
 // Normalisation pour la recherche : sans accents, en minuscules.
 export function normalizeStr(s: string) {
-  return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+  return s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\u00a0/g, ' ').toLowerCase()
 }
 
 // Deux tags qui ne diffèrent que par les accents ou la casse sont le même

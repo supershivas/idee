@@ -76,6 +76,13 @@ recharge dès qu'aucune saisie n'est en cours ; `VersionToast` annonce ensuite
   n'est pas ajoutée à ce `grant select (...)`. Jamais de `select('*')` côté
   anonyme (`app/share/`, `app/api/`).
 
+## Typographie
+
+Espace insécable après « et avant » : ; ! ? (`lib/typography.ts`) : à la frappe et au
+collage par l'extension `FrenchSpacing`, à l'affichage par
+`protectFrenchSpaces`. Ouvrir une note ne la réenregistre pas : la base n'est
+corrigée qu'à la modification suivante.
+
 ## Portails
 
 Une page de type `portal` affiche, sous son texte (l'introduction), des

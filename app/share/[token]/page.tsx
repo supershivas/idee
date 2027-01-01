@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { notFound } from 'next/navigation'
 import sanitizeHtml from 'sanitize-html'
+import { protectFrenchSpaces } from '@/lib/typography'
 import ShareContent from './ShareContent'
 
 export async function generateMetadata({ params }: { params: { token: string } }) {
@@ -29,7 +30,7 @@ export default async function SharePage({ params }: { params: { token: string } 
 
   if (!page) notFound()
 
-  const safeContent = sanitizeHtml(page.content || '', {
+  const safeContent = sanitizeHtml(protectFrenchSpaces(page.content || ''), {
     allowedTags: sanitizeHtml.defaults.allowedTags.concat(['img', 'h1', 'h2', 'h3', 'u', 's', 'del', 'mark', 'details', 'summary', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'ul', 'ol', 'li', 'input', 'blockquote', 'pre', 'code']),
     allowedAttributes: {
       ...sanitizeHtml.defaults.allowedAttributes,
