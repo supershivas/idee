@@ -1192,3 +1192,8 @@ html.splash-up.splash-closing, html.splash-up.splash-closing body {
 }
 .tags-manager-name { flex: 1; min-width: 0; font-size: 14px; color: var(--text-primary); overflow-wrap: anywhere; }
 .tags-manager-edit { flex: 1; display: flex; flex-direction: column; gap: 8px; padding: 10px 0; }
+
+/* Dans une zone modifiable, Safari coupe la ligne sur une espace insécable
+   (`-webkit-nbsp-mode: space` par défaut) : sans cette règle, les espaces de
+   lib/typography.ts n'ont aucun effet sur iPhone et Mac. */
+.ProseMirror, .ProseMirror [contenteditable="true"] { -webkit-nbsp-mode: normal; }

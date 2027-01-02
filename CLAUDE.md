@@ -82,6 +82,8 @@ Espace insécable après « et avant » : ; ! ? (`lib/typography.ts`) : à la fr
 collage par l'extension `FrenchSpacing`, à l'affichage par
 `protectFrenchSpaces`. Ouvrir une note ne la réenregistre pas : la base n'est
 corrigée qu'à la modification suivante.
+Safari coupe quand même sur une espace insécable dans une zone modifiable, sauf
+avec `-webkit-nbsp-mode: normal` (`globals.css`) : ne pas retirer cette règle.
 
 ## Portails
 
